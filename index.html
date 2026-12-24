@@ -1,9 +1,17 @@
 <!doctype html>
+<!--
+懒人旅行打包清单 v1.0
+作者：百毒不侵
+© 2026 百毒不侵 保留所有权利
+未经书面授权，禁止复制、改名搬运或商业使用。
+-->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>懒人旅行打包清单</title>
+  <meta name="author" content="百毒不侵">
+  <meta name="description" content="输入城市、日期、年龄和偏好，自动生成不重复的旅行打包清单。">
   <style>
     :root {
       --bg: #e9f1ef;
@@ -851,6 +859,15 @@
       .actions button { flex: 1; }
     }
 
+    .app-footer {
+      text-align: center;
+      color: #7a8b85;
+      font-size: 12px;
+      line-height: 1.8;
+      padding: 22px 12px 34px;
+    }
+    .app-footer p { margin: 0; }
+
     @media print {
       body { background: #fff; }
       .hero { box-shadow: none; background: #fff; color: var(--ink); border: 1px solid #ccc; }
@@ -860,6 +877,8 @@
       .weather-panel, .packing-panel { box-shadow: none; border: 1px solid #ccc; }
       .category-grid { grid-template-columns: 1fr 1fr; }
       .cat-card, .day-card, .stat, .order-card { break-inside: avoid; }
+      .app-footer { display: block !important; color: #666; padding: 14px 0 0; break-inside: avoid; }
+      .app-footer p { margin: 0; }
     }
   </style>
 </head>
@@ -991,6 +1010,10 @@
       <h3>先填目的地和旅行时间</h3>
       <p>例如：福建厦门，1 月 10 日到 1 月 13 日。清单会先出来，天气获取成功后再自动补充专项物品。</p>
     </section>
+    <footer class="app-footer">
+      <p>© 2026 百毒不侵 · 懒人旅行打包清单 v1.0</p>
+      <p>保留所有权利｜未经授权禁止复制、搬运或商用</p>
+    </footer>
   </main>
 
   <div class="toast" id="toast" role="status"></div>
