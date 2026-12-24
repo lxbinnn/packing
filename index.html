@@ -1,0 +1,3590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>懒人旅行打包清单</title>
+  <style>
+    :root {
+      --bg: #e9f1ef;
+      --paper: #fffdf8;
+      --ink: #17252b;
+      --muted: #61737a;
+      --line: #d3e0dc;
+      --teal: #0e6b63;
+      --teal-dark: #0a4d48;
+      --teal-soft: #dceeea;
+      --orange: #e8633a;
+      --orange-soft: #fde6dc;
+      --danger: #a93d2d;
+      --shadow: 0 18px 45px rgba(23, 37, 43, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 1px 1px, rgba(14, 107, 99, 0.16) 1px, transparent 0);
+      background-size: 20px 20px;
+      line-height: 1.55;
+    }
+
+    button, input, select { font: inherit; }
+
+    button { cursor: pointer; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: min(1040px, calc(100% - 28px));
+      margin: 0 auto 56px;
+    }
+
+    .hero { order: 0; }
+    .search-card { order: 1; }
+    .weather-panel { order: 2; }
+    .packing-panel { order: 3; }
+    .empty-state { order: 4; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin: 26px 0 18px;
+      padding: 34px 36px 32px;
+      color: #f7fffc;
+      background: linear-gradient(135deg, var(--teal-dark), var(--teal) 58%, #168278);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -70px;
+      width: 230px;
+      height: 230px;
+      border: 22px dashed rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+    }
+
+    .hero .tag-hole {
+      position: absolute;
+      right: 34px;
+      top: 30px;
+      width: 18px;
+      height: 18px;
+      border: 5px solid rgba(255,255,255,.35);
+      border-radius: 50%;
+      background: var(--teal-dark);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #bce6dd;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -.03em;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 14px 0 0;
+      color: rgba(247, 255, 252, .84);
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid rgba(211, 224, 220, .9);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(23, 37, 43, .07);
+    }
+
+    .search-card { padding: 22px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .search-submit {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+
+    .field label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      height: 46px;
+      padding: 0 13px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    .field input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(14, 107, 99, .12);
+    }
+
+    .primary-btn, .ghost-btn, .small-btn {
+      border: 0;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: transform .16s, background .16s, border-color .16s;
+    }
+
+    .primary-btn {
+      height: 46px;
+      padding: 0 22px;
+      color: #fff;
+      background: var(--orange);
+      box-shadow: 0 8px 18px rgba(232, 99, 58, .24);
+    }
+
+    .primary-btn:hover { background: #d9542e; transform: translateY(-1px); }
+    .primary-btn:disabled { opacity: .65; cursor: wait; transform: none; }
+
+    .candidates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .candidate-btn, .scene-btn, .manual-btn {
+      min-height: 36px;
+      padding: 7px 12px;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .candidate-btn:hover, .scene-btn:hover, .manual-btn:hover { border-color: var(--teal); }
+
+    .candidate-label {
+      align-self: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .scene-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .scene-label {
+      align-self: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+
+    .scene-btn.active, .manual-btn.active {
+      color: #fff;
+      background: var(--teal);
+    }
+
+    .form-error {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      color: var(--danger);
+      background: #fdecea;
+      border: 1px solid #f3c9c1;
+      border-radius: 13px;
+      font-size: 14px;
+    }
+
+    .form-error.show { display: block; }
+
+    .weather-panel {
+      display: none;
+      margin-top: 16px;
+      padding: 22px;
+    }
+
+    .weather-panel.show { display: block; }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head h2 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+    .panel-head p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+
+    .ghost-btn {
+      flex: 0 0 auto;
+      height: 38px;
+      padding: 0 14px;
+      color: var(--teal-dark);
+      background: #fff;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .ghost-btn:hover { border-color: var(--teal); background: var(--teal-soft); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      padding: 14px;
+      background: #f4f8f6;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .stat span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .stat strong { display: block; margin-top: 4px; font-size: 18px; letter-spacing: -.02em; }
+
+    .input-hint {
+      margin: 7px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .day-planner {
+      margin-top: 14px;
+      padding: 13px 14px;
+      background: #f4f8f6;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .day-planner[hidden] { display: none; }
+
+    .day-planner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .day-planner-head strong {
+      color: var(--teal-dark);
+      font-size: 14px;
+    }
+
+    .day-rows { display: flex; flex-direction: column; gap: 8px; }
+
+    .day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .day-city { min-width: 0; }
+    .day-city strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
+    .day-city em { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-style: normal; }
+
+    .day-stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .day-stepper button {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .day-stepper button:active { background: #c8e4dc; }
+
+    .day-stepper .day-input {
+      width: 48px;
+      height: 32px;
+      padding: 0 4px;
+      text-align: center;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-weight: 700;
+      -moz-appearance: textfield;
+    }
+
+    .day-stepper .day-input::-webkit-outer-spin-button,
+    .day-stepper .day-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .day-unit { margin-left: 2px; color: var(--muted); font-size: 12px; font-weight: 700; }
+
+    .day-planner-hint {
+      margin: 9px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .city-weather-chip strong small {
+      margin-left: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .city-weather-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 2px 10px;
+    }
+
+    .city-weather-row[hidden] { display: none; }
+
+    .city-weather-chip {
+      flex: 0 0 auto;
+      min-width: 104px;
+      padding: 9px 12px;
+      background: #f4f8f6;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .city-weather-chip strong { display: block; font-size: 13px; }
+    .city-weather-chip span { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+    .city-weather-chip em { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-style: normal; }
+    .city-weather-chip.error { opacity: .65; }
+
+    .daily-scroll {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 3px 2px 12px;
+    }
+
+    .day-card {
+      flex: 0 0 104px;
+      padding: 12px 10px;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+    }
+
+    .day-card .date { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .day-card .temp { margin: 7px 0 4px; font-size: 16px; font-weight: 800; }
+    .day-card .weather { min-height: 38px; font-size: 12px; color: var(--muted); }
+    .day-card .rain { margin-top: 5px; color: var(--teal); font-size: 12px; font-weight: 700; }
+
+    .advice {
+      padding: 13px 15px;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border-left: 4px solid var(--teal);
+      border-radius: 13px;
+      font-size: 14px;
+    }
+
+    .manual-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .manual-row .manual-title { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .manual-btn { background: #fff; border-color: var(--line); }
+    .manual-btn.active { border-color: var(--teal); }
+    .text-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-size: 13px;
+      padding: 6px;
+    }
+
+    .packing-panel {
+      display: none;
+      margin-top: 16px;
+      padding: 22px;
+    }
+
+    .packing-panel.show { display: block; }
+
+    .packing-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .packing-head h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+    #progressText { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .small-btn {
+      min-height: 38px;
+      padding: 0 14px;
+      color: var(--teal-dark);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .small-btn:hover { border-color: var(--teal); background: var(--teal-soft); }
+
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      background: #e5eeea;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), #25a394);
+      border-radius: inherit;
+      transition: width .25s ease;
+    }
+
+    .order-card {
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      background: #fff7ed;
+      border: 1px solid #f1d8bd;
+      border-radius: 17px;
+    }
+
+    .order-card h3 { margin: 0 0 9px; font-size: 15px; color: #8a4b20; }
+    .order-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .order-steps li {
+      position: relative;
+      padding: 10px;
+      background: rgba(255,255,255,.72);
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: #5c3a22;
+    }
+
+    .order-steps b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      margin-bottom: 6px;
+      color: #fff;
+      background: var(--orange);
+      border-radius: 50%;
+      font-size: 12px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .cat-card {
+      padding: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    .cat-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .cat-title h3 { margin: 0; font-size: 16px; }
+    .cat-count { color: var(--muted); font-size: 12px; font-weight: 700; }
+
+    .item-list { list-style: none; margin: 0; padding: 0; }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      border-bottom: 1px solid #edf3f0;
+    }
+
+    .item-row:last-child { border-bottom: 0; }
+
+    .item-check {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .item-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      accent-color: var(--teal);
+    }
+
+    .item-text {
+      width: 100%;
+      min-width: 0;
+      padding: 7px 6px;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .item-text:focus { background: #f6faf8; border-color: var(--line); }
+    .item-row.done .item-text { color: #8a999f; text-decoration: line-through; }
+
+    .delete-btn {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      color: #9aa8ad;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .delete-btn:hover { color: var(--danger); background: #fdecea; }
+
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .add-form input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 11px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      outline: none;
+      background: #fbfdfc;
+    }
+
+    .add-form input:focus { border-color: var(--teal); }
+
+    .add-form button {
+      height: 40px;
+      padding: 0 13px;
+      color: #fff;
+      background: var(--teal);
+      border: 0;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      padding: 46px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-mark {
+      width: 58px;
+      height: 70px;
+      margin: 0 auto 16px;
+      border: 3px solid var(--teal);
+      border-radius: 12px 12px 18px 18px;
+      position: relative;
+    }
+
+    .empty-mark::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -10px;
+      width: 18px;
+      height: 18px;
+      border: 3px solid var(--teal);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: var(--paper);
+    }
+
+    .empty-state h3 { margin: 0 0 7px; color: var(--ink); font-size: 18px; }
+    .empty-state p { margin: 0; font-size: 14px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 20;
+      padding: 11px 16px;
+      color: #fff;
+      background: var(--ink);
+      border-radius: 999px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity .2s, transform .2s;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(15, 32, 38, .48);
+    }
+
+    .modal-backdrop[hidden] { display: none; }
+
+    .modal {
+      width: min(700px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 22px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 24px 70px rgba(15, 32, 38, .28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 21px; }
+    .modal-tip { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .plan-list { display: grid; gap: 10px; margin-top: 16px; }
+
+    .plan-item {
+      padding: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+    }
+
+    .plan-item.current { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14, 107, 99, .10); }
+    .plan-item h4 { margin: 0 0 5px; font-size: 16px; }
+    .plan-meta { color: var(--muted); font-size: 12.5px; }
+    .plan-progress { margin-top: 7px; color: var(--teal-dark); font-size: 12.5px; font-weight: 700; }
+
+    .plan-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .plan-actions button, .modal-foot button {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .plan-open, .modal-primary {
+      color: #fff;
+      background: var(--teal);
+      border: 1px solid var(--teal);
+    }
+
+    .plan-export, .modal-secondary {
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border: 1px solid transparent;
+    }
+
+    .plan-delete {
+      color: var(--danger);
+      background: #fdecea;
+      border: 1px solid #f3c9c1;
+    }
+
+    .plan-empty {
+      padding: 24px 14px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      font-size: 14px;
+    }
+
+    .modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .modal-foot .modal-primary { flex: 1 1 160px; }
+    .modal-foot .modal-secondary { flex: 1 1 140px; }
+
+    .share-link {
+      width: 100%;
+      min-height: 96px;
+      margin-top: 14px;
+      padding: 12px;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      word-break: break-all;
+      background: #f6faf8;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      resize: vertical;
+    }
+
+    @media (max-width: 760px) {
+      .app { width: min(100% - 18px, 1040px); }
+      .hero { margin-top: 14px; padding: 27px 22px; border-radius: 22px; }
+      .hero .tag-hole { right: 22px; top: 24px; }
+      .search-card, .weather-panel, .packing-panel { padding: 17px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .primary-btn { width: 100%; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .category-grid { grid-template-columns: 1fr; }
+      .order-steps { grid-template-columns: 1fr 1fr; }
+      .packing-head { flex-direction: column; }
+      .actions { width: 100%; }
+      .actions button { flex: 1; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .hero { box-shadow: none; background: #fff; color: var(--ink); border: 1px solid #ccc; }
+      .hero p, .eyebrow { color: #555; }
+      .hero::after, .tag-hole, .search-card, .actions, .add-form, .delete-btn, .manual-row, .toast { display: none !important; }
+      .app { width: 100%; margin: 0; }
+      .weather-panel, .packing-panel { box-shadow: none; border: 1px solid #ccc; }
+      .category-grid { grid-template-columns: 1fr 1fr; }
+      .cat-card, .day-card, .stat, .order-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <span class="tag-hole" aria-hidden="true"></span>
+      <p class="eyebrow">Travel packing helper</p>
+      <h1>懒人旅行打包清单</h1>
+      <p>只填目的地和日期，自动看气温、降雨和行程天数，再按基本打包顺序生成可勾选、可修改的清单。</p>
+    </header>
+
+    <section class="card search-card">
+      <form id="tripForm" autocomplete="off">
+        <div class="form-grid">
+          <div class="field">
+            <label for="cityInput">目的地（可填多个城市）</label>
+            <input id="cityInput" type="text" placeholder="如：厦门、杭州、成都（用顿号、逗号或空格隔开）" required>
+            <p class="input-hint">一次去多个城市？全部填上，会自动合并天气并取各地必带物品的并集。</p>
+          </div>
+          <div class="field">
+            <label for="startInput">出发日期</label>
+            <input id="startInput" type="date" required>
+          </div>
+          <div class="field">
+            <label for="endInput" id="endLabel">返回日期</label>
+            <input id="endInput" type="date" required>
+          </div>
+        </div>
+        <div class="day-planner" id="dayPlanner" hidden>
+          <div class="day-planner-head">
+            <span>各城市游玩天数</span>
+            <strong id="dayPlannerTotal">共 -- 天</strong>
+          </div>
+          <div class="day-rows" id="dayRows"></div>
+          <p class="day-planner-hint" id="dayPlannerHint"></p>
+        </div>
+        <button class="primary-btn search-submit" id="searchBtn" type="submit">生成清单</button>
+        <div class="candidates" id="candidateWrap" hidden></div>
+        <div class="form-error" id="formError" role="alert"></div>
+        <div class="scene-row" role="group" aria-label="性别选择">
+          <span class="scene-label">性别</span>
+          <button class="scene-btn gender-btn active" type="button" data-gender="male">男</button>
+          <button class="scene-btn gender-btn" type="button" data-gender="female">女</button>
+        </div>
+        <div class="scene-row" role="group" aria-label="年龄分类">
+          <span class="scene-label">年龄</span>
+          <button class="scene-btn age-btn active" type="button" data-age="young">青年</button>
+          <button class="scene-btn age-btn" type="button" data-age="middle">中年</button>
+          <button class="scene-btn age-btn" type="button" data-age="senior">老年</button>
+        </div>
+        <div class="scene-row" role="group" aria-label="行程类型">
+          <span class="scene-label">可选场景</span>
+          <button class="scene-btn active" type="button" data-scene="leisure">休闲旅行</button>
+          <button class="scene-btn" type="button" data-scene="business">商务出差</button>
+          <button class="scene-btn" type="button" data-scene="beach">海边度假</button>
+          <button class="scene-btn" type="button" data-scene="outdoor">户外徒步</button>
+          <button class="scene-btn" type="button" data-scene="family">亲子出行</button>
+        </div>
+        <div class="scene-row" role="group" aria-label="预算方式">
+          <span class="scene-label">预算</span>
+          <button class="scene-btn budget-btn active" type="button" data-budget="normal">常规</button>
+          <button class="scene-btn budget-btn" type="button" data-budget="budget">穷游</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card weather-panel" id="weatherPanel" aria-live="polite">
+      <div class="panel-head">
+        <div>
+          <h2 id="weatherTitle">天气概况</h2>
+          <p id="weatherSource"></p>
+        </div>
+        <button class="ghost-btn" id="refreshBtn" type="button">重新获取</button>
+      </div>
+      <div class="city-weather-row" id="cityWeatherRow" hidden></div>
+      <div class="stat-grid">
+        <div class="stat"><span>行程天数</span><strong id="statDays">--</strong></div>
+        <div class="stat"><span>气温范围</span><strong id="statTemp">--</strong></div>
+        <div class="stat"><span>降雨情况</span><strong id="statRain">--</strong></div>
+        <div class="stat"><span>特殊天气</span><strong id="statSpecial">--</strong></div>
+      </div>
+      <div class="daily-scroll" id="dailyScroll"></div>
+      <div class="advice" id="weatherAdvice"></div>
+      <div class="manual-row">
+        <span class="manual-title">预报不准时手动补充：</span>
+        <button class="manual-btn" type="button" data-flag="hot">高温</button>
+        <button class="manual-btn" type="button" data-flag="cold">偏冷</button>
+        <button class="manual-btn" type="button" data-flag="freezing">严寒</button>
+        <button class="manual-btn" type="button" data-flag="rain">有雨</button>
+        <button class="manual-btn" type="button" data-flag="snow">下雪</button>
+        <button class="manual-btn" type="button" data-flag="wind">大风</button>
+        <button class="text-btn" id="resetManual" type="button">恢复自动判断</button>
+      </div>
+    </section>
+
+    <section class="card packing-panel" id="packingPanel">
+      <div class="packing-head">
+        <div>
+          <h2>我的打包清单</h2>
+          <p id="progressText">还没有物品</p>
+        </div>
+        <div class="actions no-print">
+          <button class="small-btn" id="savePlanBtn" type="button">保存方案</button>
+          <button class="small-btn" id="plansBtn" type="button">我的方案</button>
+          <button class="small-btn" id="shareBtn" type="button">分享链接</button>
+          <button class="small-btn" id="copyBtn" type="button">复制文本</button>
+          <button class="small-btn" id="printBtn" type="button">打印 / PDF</button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+      <div class="order-card">
+        <h3>按这个顺序装，不容易漏</h3>
+        <ol class="order-steps">
+          <li><b>1</b>证件、手机、充电器和钥匙先放随身包。</li>
+          <li><b>2</b>衣物按天卷好，内衣袜子单独装袋。</li>
+          <li><b>3</b>洗护用品密封，液体预留托运空间。</li>
+          <li><b>4</b>药品、雨具和保暖防晒用品放易取位置。</li>
+          <li><b>5</b>出发前核对订单、证件、门窗和垃圾。</li>
+        </ol>
+      </div>
+
+      <div class="category-grid" id="categoryGrid"></div>
+    </section>
+
+    <section class="card empty-state" id="emptyState">
+      <div class="empty-mark" aria-hidden="true"></div>
+      <h3>先填目的地和旅行时间</h3>
+      <p>例如：福建厦门，1 月 10 日到 1 月 13 日。清单会先出来，天气获取成功后再自动补充专项物品。</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="modal-backdrop" id="planModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="planModalTitle">我的旅行方案</h3>
+          <p class="modal-tip">方案保存在当前浏览器；换手机或清理缓存前，建议导出 JSON 备份。</p>
+        </div>
+        <button class="close-btn" id="closePlanModal" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="plan-list" id="planList"></div>
+      <div class="modal-foot">
+        <button class="modal-primary" id="modalSaveBtn" type="button">保存当前方案</button>
+        <button class="modal-secondary" id="exportCurrentBtn" type="button">导出当前 JSON</button>
+        <button class="modal-secondary" id="importPlanBtn" type="button">导入 JSON 备份</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+
+  <div class="modal-backdrop" id="shareModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="shareModalTitle">分享这份打包清单</h3>
+          <p class="modal-tip">对方打开链接后，会直接看到你的目的地、天气、性别和全部打包项，并可继续勾选修改。链接较长，复制后发送即可。</p>
+        </div>
+        <button class="close-btn" id="closeShareModal" type="button" aria-label="关闭">×</button>
+      </div>
+      <textarea class="share-link" id="shareLinkInput" readonly rows="4" aria-label="分享链接"></textarea>
+      <div class="modal-foot">
+        <button class="modal-primary" id="copyShareLink" type="button">复制链接</button>
+        <button class="modal-secondary" id="nativeShareBtn" type="button" hidden>用系统分享</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "lazy-travel-packing-v1";
+
+    const $ = (id) => document.getElementById(id);
+    const cityInput = $("cityInput");
+    const startInput = $("startInput");
+    const endInput = $("endInput");
+    const endLabel = $("endLabel");
+    const dayPlanner = $("dayPlanner");
+    const dayRows = $("dayRows");
+    const dayPlannerTotal = $("dayPlannerTotal");
+    const dayPlannerHint = $("dayPlannerHint");
+    const form = $("tripForm");
+    const formError = $("formError");
+    const candidateWrap = $("candidateWrap");
+    const searchBtn = $("searchBtn");
+    const weatherPanel = $("weatherPanel");
+    const packingPanel = $("packingPanel");
+    const emptyState = $("emptyState");
+    const categoryGrid = $("categoryGrid");
+
+    let pendingCandidates = [];
+
+    function defaultState() {
+      return {
+        query: {},
+        gender: "male",
+        age: "young",
+        budget: "normal",
+        scene: "leisure",
+        weather: null,
+        weatherLoading: false,
+        manual: {},
+        categories: [],
+        generatedAt: null,
+        planId: null,
+        planName: ""
+      };
+    }
+
+    let state = defaultState();
+
+    function uid() {
+      return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function stableId(text) {
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) {
+        hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
+      }
+      return "h" + Math.abs(hash).toString(36);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function toDateString(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDate(value) {
+      const [y, m, d] = value.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(date, count) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + count);
+      return next;
+    }
+
+    function shiftYear(dateString, delta) {
+      const date = parseDate(dateString);
+      date.setFullYear(date.getFullYear() + delta);
+      return toDateString(date);
+    }
+
+    function getDateRange(start, end) {
+      const result = [];
+      let current = parseDate(start);
+      const last = parseDate(end);
+      while (current <= last) {
+        result.push(toDateString(current));
+        current = addDays(current, 1);
+      }
+      return result;
+    }
+
+    function clampDays(value) {
+      const num = parseInt(value, 10);
+      return Number.isFinite(num) && num > 0 ? Math.min(60, num) : 0;
+    }
+
+    function assignCityRanges(cities, startVal, fallbackEnd) {
+      const list = Array.isArray(cities) ? cities : [];
+      if (!list.length) return { cities: [], end: fallbackEnd || "", totalDays: 0 };
+
+      if (list.length === 1) {
+        const days = Math.max(1, getDateRange(startVal, fallbackEnd).length);
+        const dated = list.map(city => Object.assign({}, city, { days, start: startVal, end: fallbackEnd }));
+        return { cities: dated, end: fallbackEnd, totalDays: days };
+      }
+
+      let cursor = parseDate(startVal);
+      let totalDays = 0;
+      const dated = list.map(city => {
+        const days = clampDays(city.days) || 2;
+        const start = toDateString(cursor);
+        const end = toDateString(addDays(cursor, days - 1));
+        cursor = addDays(cursor, days);
+        totalDays += days;
+        return Object.assign({}, city, { days, start, end });
+      });
+      return { cities: dated, end: dated[dated.length - 1].end, totalDays };
+    }
+
+    function todayString() {
+      return toDateString(new Date());
+    }
+
+    function weekdayText(dateString) {
+      return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][parseDate(dateString).getDay()];
+    }
+
+    function shortDate(dateString) {
+      const [, m, d] = dateString.split("-");
+      return `${Number(m)}/${Number(d)}`;
+    }
+
+    function showError(message) {
+      formError.textContent = message;
+      formError.classList.add("show");
+    }
+
+    function clearError() {
+      formError.textContent = "";
+      formError.classList.remove("show");
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        // 本地存储不可用时，当前页面仍可正常使用。
+      }
+    }
+
+    function orderCategories(categories) {
+      if (!Array.isArray(categories)) return [];
+      const index = categories.findIndex(cat => cat && cat.id === "final");
+      if (index > 0) {
+        return [categories[index], ...categories.slice(0, index), ...categories.slice(index + 1)];
+      }
+      return categories;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = Object.assign(defaultState(), parsed);
+        state.categories = orderCategories(state.categories);
+        state.weatherLoading = false;
+        if (!["male", "female"].includes(state.gender)) state.gender = "male";
+        if (!["young", "middle", "senior"].includes(state.age)) state.age = "young";
+        if (!["normal", "budget"].includes(state.budget)) state.budget = "normal";
+        if (!["leisure", "business", "beach", "outdoor", "family"].includes(state.scene)) state.scene = "leisure";
+        if (state.query && !Array.isArray(state.query.cities) && state.query.city) {
+          state.query.cities = [{
+            name: state.query.city,
+            admin1: "",
+            label: state.query.city,
+            latitude: state.query.lat ?? null,
+            longitude: state.query.lon ?? null
+          }];
+        }
+      } catch (error) {
+        state = defaultState();
+      }
+    }
+
+    const PLANS_KEY = "lazy-travel-packing-plans-v1";
+
+    function loadPlans() {
+      try {
+        const raw = localStorage.getItem(PLANS_KEY);
+        const plans = raw ? JSON.parse(raw) : [];
+        return Array.isArray(plans) ? plans : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function savePlans(plans) {
+      try {
+        localStorage.setItem(PLANS_KEY, JSON.stringify(plans));
+      } catch (error) {
+        showToast("本机存储空间不足，可先导出 JSON 备份");
+      }
+    }
+
+    function defaultPlanName(query) {
+      const city = query?.city || "未命名目的地";
+      if (query?.start && query?.end) return `${city} ${query.start} 至 ${query.end}`;
+      return city;
+    }
+
+    function normalizePlan(data) {
+      if (!data || typeof data !== "object" || !Array.isArray(data.categories)) {
+        throw new Error("invalid plan");
+      }
+
+      const query = data.query && typeof data.query === "object" ? data.query : {};
+      const categories = data.categories.map(cat => {
+        const items = Array.isArray(cat.items) ? cat.items : [];
+        return {
+          id: String(cat.id || uid()),
+          name: String(cat.name || "未命名分类"),
+          items: items
+            .filter(item => item && String(item.text || "").trim())
+            .map(item => ({
+              id: String(item.id || uid()),
+              text: String(item.text).trim(),
+              checked: Boolean(item.checked),
+              custom: Boolean(item.custom)
+            }))
+        };
+      }).filter(cat => cat.items.length || cat.name);
+
+      const validScenes = ["leisure", "business", "beach", "outdoor", "family"];
+      const validGenders = ["male", "female"];
+      const validAges = ["young", "middle", "senior"];
+      const validBudgets = ["normal", "budget"];
+      const latValue = query.lat === null || query.lat === undefined || query.lat === "" ? null : Number(query.lat);
+      const lonValue = query.lon === null || query.lon === undefined || query.lon === "" ? null : Number(query.lon);
+      const lat = Number.isFinite(latValue) ? latValue : null;
+      const lon = Number.isFinite(lonValue) ? lonValue : null;
+      let cities = Array.isArray(query.cities)
+        ? query.cities
+            .filter(c => c && String(c.name || c.label || "").trim())
+            .map(c => {
+              const name = String(c.name || c.label || "").trim();
+              const admin1 = String(c.admin1 || "").trim();
+              const cLat = c.latitude === null || c.latitude === undefined || c.latitude === "" ? null : Number(c.latitude);
+              const cLon = c.longitude === null || c.longitude === undefined || c.longitude === "" ? null : Number(c.longitude);
+              return {
+                name,
+                admin1,
+                label: String(c.label || [name, admin1].filter(Boolean).join("，")),
+                latitude: Number.isFinite(cLat) ? cLat : null,
+                longitude: Number.isFinite(cLon) ? cLon : null,
+                days: clampDays(c.days),
+                start: String(c.start || ""),
+                end: String(c.end || "")
+              };
+            })
+        : [];
+      if (!cities.length && query.city) {
+        cities = [{
+          name: String(query.city),
+          admin1: "",
+          label: String(query.city),
+          latitude: lat,
+          longitude: lon
+        }];
+      }
+
+      const normalized = Object.assign(defaultState(), {
+        query: {
+          city: String(query.city || ""),
+          cities,
+          start: String(query.start || ""),
+          end: String(query.end || ""),
+          lat,
+          lon
+        },
+        gender: validGenders.includes(data.gender) ? data.gender : "male",
+        age: validAges.includes(data.age) ? data.age : "young",
+        budget: validBudgets.includes(data.budget) ? data.budget : "normal",
+        scene: validScenes.includes(data.scene) ? data.scene : "leisure",
+        weather: data.weather && typeof data.weather === "object" ? data.weather : null,
+        weatherLoading: false,
+        manual: data.manual && typeof data.manual === "object" ? data.manual : {},
+        categories: orderCategories(categories),
+        generatedAt: data.generatedAt || null,
+        planId: data.planId ? String(data.planId) : uid(),
+        planName: String(data.planName || defaultPlanName(query))
+      });
+
+      return normalized;
+    }
+
+    function planProgress(plan) {
+      const items = (plan.categories || []).flatMap(cat => cat.items || []);
+      const done = items.filter(item => item.checked).length;
+      return { total: items.length, done };
+    }
+
+    function formatDateTime(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return "时间未知";
+      const pad = value => String(value).padStart(2, "0");
+      return `${date.getMonth() + 1}月${date.getDate()}日 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function saveCurrentPlan() {
+      if (!state.query.city || !state.categories.length) {
+        showToast("请先生成旅行清单");
+        return null;
+      }
+
+      if (!state.planId) state.planId = `plan_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      if (!state.planName) state.planName = defaultPlanName(state.query);
+
+      const snapshot = JSON.parse(JSON.stringify(Object.assign({}, state, {
+        savedAt: new Date().toISOString()
+      })));
+
+      const plans = loadPlans();
+      const index = plans.findIndex(plan => plan.id === state.planId);
+      if (index >= 0) plans[index] = snapshot;
+      else plans.unshift(snapshot);
+
+      savePlans(plans);
+      saveState();
+      renderPlanList();
+      showToast("方案已保存到本机");
+      return snapshot;
+    }
+
+    function exportPlan(plan) {
+      const target = plan || state;
+      if (!target.query?.city || !target.categories?.length) {
+        showToast("暂无可导出的方案");
+        return;
+      }
+
+      const payload = {
+        app: "lazy-travel-packing",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        plan: target
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      const safeCity = String(target.query.city || "旅行").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 40);
+      const datePart = target.query.start || "未设日期";
+      anchor.href = url;
+      anchor.download = `旅行打包方案_${safeCity}_${datePart}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("JSON 备份已导出");
+    }
+
+    function renderPlanList() {
+      const planList = $("planList");
+      const plans = loadPlans();
+
+      if (!plans.length) {
+        planList.innerHTML = `<div class="plan-empty">还没有保存的方案。填好目的地和日期后，点“保存方案”即可。</div>`;
+        return;
+      }
+
+      planList.innerHTML = plans.map(plan => {
+        const progress = planProgress(plan);
+        const dateText = plan.query?.start && plan.query?.end
+          ? `${plan.query.start} 至 ${plan.query.end}`
+          : "日期未设置";
+        return `
+          <article class="plan-item ${plan.id === state.planId ? "current" : ""}">
+            <h4>${escapeHtml(plan.planName || defaultPlanName(plan.query))}</h4>
+            <div class="plan-meta">${escapeHtml(dateText)} · 保存于 ${escapeHtml(formatDateTime(plan.savedAt))}</div>
+            <div class="plan-progress">${progress.done}/${progress.total} 项已打包</div>
+            <div class="plan-actions">
+              <button class="plan-open" type="button" data-action="load" data-id="${escapeHtml(plan.id)}">打开</button>
+              <button class="plan-export" type="button" data-action="export" data-id="${escapeHtml(plan.id)}">导出</button>
+              <button class="plan-delete" type="button" data-action="delete" data-id="${escapeHtml(plan.id)}">删除</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openPlanModal() {
+      renderPlanList();
+      $("planModal").hidden = false;
+    }
+
+    function closePlanModal() {
+      $("planModal").hidden = true;
+    }
+
+    function loadPlanById(id) {
+      const plan = loadPlans().find(item => item.id === id);
+      if (!plan) return;
+
+      try {
+        state = normalizePlan(plan);
+        saveState();
+        syncFormFromState();
+        renderAll();
+        closePlanModal();
+        showToast("方案已打开");
+      } catch (error) {
+        showToast("这个方案数据已损坏");
+      }
+    }
+
+    function deletePlanById(id) {
+      const plans = loadPlans();
+      const target = plans.find(plan => plan.id === id);
+      if (!target) return;
+
+      if (!window.confirm(`确定删除“${target.planName || defaultPlanName(target.query)}”吗？此操作只删除本机方案库记录。`)) return;
+
+      savePlans(plans.filter(plan => plan.id !== id));
+      if (state.planId === id) {
+        state.planId = null;
+        saveState();
+      }
+      renderPlanList();
+      showToast("方案已删除");
+    }
+
+    function importPlanFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          let parsed = JSON.parse(String(reader.result));
+          if (parsed && parsed.plan && parsed.plan.query && Array.isArray(parsed.plan.categories)) {
+            parsed = parsed.plan;
+          }
+          state = normalizePlan(parsed);
+          saveState();
+          syncFormFromState();
+          renderAll();
+          closePlanModal();
+          showToast("方案已导入");
+        } catch (error) {
+          showToast("导入失败：请选择本工具导出的 JSON 文件");
+        }
+      };
+      reader.onerror = () => showToast("文件读取失败");
+      reader.readAsText(file);
+    }
+
+    function bytesToBase64Url(bytes) {
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function base64UrlToBytes(value) {
+      let normalized = String(value || "").replace(/-/g, "+").replace(/_/g, "/");
+      while (normalized.length % 4) normalized += "=";
+      const binary = atob(normalized);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    const SHARE_TEXT_ENCODER = new TextEncoder();
+    const SHARE_TEXT_DECODER = new TextDecoder();
+
+    async function packSharePayload(payload) {
+      const json = JSON.stringify(payload);
+      if (typeof CompressionStream === "function") {
+        try {
+          const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));
+          const buffer = await new Response(stream).arrayBuffer();
+          return "z." + bytesToBase64Url(new Uint8Array(buffer));
+        } catch (error) {
+          // 浏览器不支持压缩流时，退回普通编码。
+        }
+      }
+      return "r." + bytesToBase64Url(SHARE_TEXT_ENCODER.encode(json));
+    }
+
+    async function unpackSharePayload(code) {
+      if (code.startsWith("z.")) {
+        if (typeof DecompressionStream !== "function") throw new Error("unsupported");
+        const bytes = base64UrlToBytes(code.slice(2));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+        return JSON.parse(await new Response(stream).text());
+      }
+      if (code.startsWith("r.")) {
+        return JSON.parse(SHARE_TEXT_DECODER.decode(base64UrlToBytes(code.slice(2))));
+      }
+      throw new Error("invalid payload");
+    }
+
+    function makeSharePayload() {
+      return {
+        v: 1,
+        q: {
+          c: state.query.city || "",
+          s: state.query.start || "",
+          e: state.query.end || "",
+          a: state.query.lat ?? null,
+          o: state.query.lon ?? null,
+          cs: (state.query.cities || []).map(c => [c.name || "", c.admin1 || "", c.latitude ?? null, c.longitude ?? null, c.days || 0, c.start || "", c.end || ""])
+        },
+        g: state.gender,
+        ag: state.age,
+        b: state.budget,
+        sc: state.scene,
+        m: state.manual || {},
+        w: state.weather || null,
+        ca: state.categories.map(cat => ({
+          i: cat.id,
+          n: cat.name,
+          t: cat.items.map(item => [item.text, item.checked ? 1 : 0, item.custom ? 1 : 0])
+        }))
+      };
+    }
+
+    function decodeSharePayload(payload) {
+      if (!payload || typeof payload !== "object" || !Array.isArray(payload.ca)) {
+        throw new Error("invalid payload");
+      }
+      const q = payload.q && typeof payload.q === "object" ? payload.q : {};
+      const coord = value => {
+        if (value === null || value === undefined || value === "") return null;
+        const num = Number(value);
+        return Number.isFinite(num) ? num : null;
+      };
+      const query = {
+        city: String(q.c || ""),
+        start: String(q.s || ""),
+        end: String(q.e || ""),
+        lat: coord(q.a),
+        lon: coord(q.o)
+      };
+      const sharedCities = Array.isArray(q.cs)
+        ? q.cs
+            .filter(row => Array.isArray(row) && String(row[0] || "").trim())
+            .map(row => ({
+              name: String(row[0] || "").trim(),
+              admin1: String(row[1] || "").trim(),
+              label: [row[0], row[1]].map(v => String(v || "").trim()).filter(Boolean).join("，"),
+              latitude: coord(row[2]),
+              longitude: coord(row[3]),
+              days: clampDays(row[4]),
+              start: String(row[5] || ""),
+              end: String(row[6] || "")
+            }))
+        : [];
+      if (sharedCities.length) query.cities = sharedCities;
+      else if (query.city) query.cities = [{ name: query.city, admin1: "", label: query.city, latitude: query.lat, longitude: query.lon }];
+
+      const categories = payload.ca.map(cat => {
+        const id = String(cat.i || uid());
+        const name = String(cat.n || "未命名分类");
+        const rawItems = Array.isArray(cat.t) ? cat.t : [];
+        return {
+          id,
+          name,
+          items: rawItems
+            .filter(row => row && String(row[0] || "").trim())
+            .map(row => {
+              const text = String(row[0]).trim();
+              return {
+                id: stableId(id + "|" + text),
+                text,
+                checked: Boolean(row[1]),
+                custom: Boolean(row[2])
+              };
+            })
+        };
+      });
+
+      return {
+        query,
+        gender: payload.g === "female" ? "female" : "male",
+        age: ["young", "middle", "senior"].includes(payload.ag) ? payload.ag : "young",
+        budget: payload.b === "budget" ? "budget" : "normal",
+        scene: ["leisure", "business", "beach", "outdoor", "family"].includes(payload.sc) ? payload.sc : "leisure",
+        manual: payload.m && typeof payload.m === "object" ? payload.m : {},
+        weather: payload.w && typeof payload.w === "object" ? payload.w : null,
+        categories
+      };
+    }
+
+    async function buildShareUrl() {
+      const code = await packSharePayload(makeSharePayload());
+      return `${location.href.split("#")[0]}#p=${encodeURIComponent(code)}`;
+    }
+
+    function openShareModal(url) {
+      $("shareLinkInput").value = url;
+      $("nativeShareBtn").hidden = typeof navigator.share !== "function";
+      $("shareModal").hidden = false;
+      setTimeout(() => $("shareLinkInput").select(), 60);
+    }
+
+    async function shareCurrentPlan() {
+      if (!state.query.city || !state.categories.length) {
+        showToast("请先生成旅行清单");
+        return;
+      }
+      try {
+        const url = await buildShareUrl();
+        openShareModal(url);
+      } catch (error) {
+        showToast("生成分享链接失败");
+      }
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (error) {
+        try {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand("copy");
+          textarea.remove();
+          return ok;
+        } catch (fallbackError) {
+          return false;
+        }
+      }
+    }
+
+    function clearShareHash() {
+      try {
+        history.replaceState(null, "", location.href.split("#")[0]);
+      } catch (error) {
+        // 某些本地文件环境下不允许改写地址，不影响页面继续使用。
+      }
+    }
+
+    async function loadSharedFromHash() {
+      const match = (location.hash || "").match(/[#&]p=([^&]+)/);
+      if (!match) return false;
+
+      let decoded = null;
+      try {
+        const code = decodeURIComponent(match[1]);
+        const payload = await unpackSharePayload(code);
+        decoded = decodeSharePayload(payload);
+      } catch (error) {
+        clearShareHash();
+        showToast("分享链接无效或已损坏");
+        return false;
+      }
+
+      try {
+        state = normalizePlan(decoded);
+        state.planId = null;
+        state.planName = `${decoded.query.city || "旅行"}（分享）`;
+        saveState();
+        syncFormFromState();
+        renderAll();
+        clearShareHash();
+        showToast("已打开分享的打包清单");
+        return true;
+      } catch (error) {
+        clearShareHash();
+        showToast("分享链接无效或已损坏");
+        return false;
+      }
+    }
+
+    function readPlannerDays() {
+      return Array.from(document.querySelectorAll("#dayRows .day-input"))
+        .map(input => clampDays(input.value) || 1);
+    }
+
+    function distributeDays(total, count) {
+      const safeCount = Math.max(1, count);
+      const base = Math.max(1, Math.floor(total / safeCount));
+      const days = Array(safeCount).fill(base);
+      let remain = total - base * safeCount;
+      let index = 0;
+      while (remain > 0 && safeCount > 0) {
+        days[index % safeCount] += 1;
+        index += 1;
+        remain -= 1;
+      }
+      return days;
+    }
+
+    function defaultPlannerDays(count) {
+      if (startInput.value && endInput.value && endInput.value >= startInput.value) {
+        const total = getDateRange(startInput.value, endInput.value).length;
+        if (total > 0) return distributeDays(total, count);
+      }
+      return Array(count).fill(2);
+    }
+
+    function currentPlannerDays(count) {
+      const domDays = readPlannerDays();
+      if (domDays.length === count) return domDays;
+      const stateDays = (state.query.cities || []).map(city => clampDays(city.days)).filter(Boolean);
+      if (stateDays.length === count) return stateDays;
+      return defaultPlannerDays(count);
+    }
+
+    function renderDayPlanner(options = {}) {
+      const tokens = splitDestinationInput(cityInput.value);
+      const multi = tokens.length > 1;
+
+      if (!multi) {
+        dayPlanner.hidden = true;
+        dayRows.innerHTML = "";
+        endInput.readOnly = false;
+        endInput.removeAttribute("readonly");
+        if (endLabel) endLabel.textContent = "返回日期";
+        return;
+      }
+
+      const sameAsState = Array.isArray(state.query.cities)
+        && state.query.cities.length === tokens.length
+        && cityInput.value.trim() === String(state.query.city || "").trim();
+      const stateDays = sameAsState ? state.query.cities.map(city => clampDays(city.days)).filter(Boolean) : [];
+      const domDays = readPlannerDays();
+
+      let days;
+      if (Array.isArray(options.days) && options.days.length === tokens.length) {
+        days = options.days.map(day => clampDays(day) || 1);
+      } else if (stateDays.length === tokens.length) {
+        days = stateDays;
+      } else if (domDays.length === tokens.length) {
+        days = domDays;
+      } else {
+        days = defaultPlannerDays(tokens.length);
+      }
+
+      const names = sameAsState
+        ? state.query.cities.map((city, index) => city.name || tokens[index])
+        : tokens;
+
+      const startVal = startInput.value;
+      let cursor = startVal ? parseDate(startVal) : null;
+      let total = 0;
+
+      dayRows.innerHTML = tokens.map((token, index) => {
+        const count = days[index];
+        total += count;
+        let rangeText = "出发日期待选";
+        if (cursor) {
+          const rangeStart = toDateString(cursor);
+          const rangeEnd = toDateString(addDays(cursor, count - 1));
+          rangeText = `${shortDate(rangeStart)}–${shortDate(rangeEnd)} · ${count} 天`;
+          cursor = addDays(cursor, count);
+        }
+        return `
+          <div class="day-row">
+            <span class="day-city">
+              <strong>${escapeHtml(names[index] || token)}</strong>
+              <em>${rangeText}</em>
+            </span>
+            <div class="day-stepper">
+              <button type="button" data-day-step="-1" data-index="${index}" aria-label="减少一天">−</button>
+              <input class="day-input" type="number" inputmode="numeric" min="1" max="60" value="${count}" data-index="${index}" aria-label="${escapeHtml(names[index] || token)}游玩天数">
+              <button type="button" data-day-step="1" data-index="${index}" aria-label="增加一天">+</button>
+              <span class="day-unit">天</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      dayPlannerTotal.textContent = `共 ${total} 天`;
+      dayPlannerHint.textContent = "按城市顺序依次排日期，改天数会自动重算每城日期和返回日期；改完点“生成清单”更新天气与清单。";
+      dayPlanner.hidden = false;
+      endInput.readOnly = true;
+      endInput.setAttribute("readonly", "readonly");
+      if (endLabel) endLabel.textContent = "返回日期（自动计算）";
+
+      if (startVal && total > 0) {
+        endInput.value = toDateString(addDays(parseDate(startVal), total - 1));
+      }
+    }
+
+    function syncFormFromState() {
+      cityInput.value = state.query.city || "";
+      startInput.value = state.query.start || startInput.value || "";
+      endInput.value = state.query.end || endInput.value || "";
+      renderDayPlanner();
+      document.querySelectorAll(".scene-btn[data-scene]").forEach(button => {
+        button.classList.toggle("active", button.dataset.scene === state.scene);
+      });
+      document.querySelectorAll(".gender-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.gender === state.gender);
+      });
+      document.querySelectorAll(".age-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.age === state.age);
+      });
+      document.querySelectorAll(".age-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".age-btn").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        state.age = button.dataset.age;
+        generateChecklist(true);
+        saveState();
+        const label = state.age === "senior" ? "老年" : (state.age === "middle" ? "中年" : "青年");
+        showToast(`已切换为${label}专属清单`);
+      });
+    });
+
+    document.querySelectorAll(".budget-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.budget === state.budget);
+      });
+    }
+
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`天气服务返回 ${response.status}`);
+      return response.json();
+    }
+
+    const PROVINCE_PREFIX = /^(?:北京市|天津市|上海市|重庆市|河北省|山西省|辽宁省|吉林省|黑龙江省|江苏省|浙江省|安徽省|福建省|江西省|山东省|河南省|湖北省|湖南省|广东省|海南省|四川省|贵州省|云南省|陕西省|甘肃省|青海省|台湾省|内蒙古自治区|广西壮族自治区|西藏自治区|宁夏回族自治区|新疆维吾尔自治区|香港特别行政区|澳门特别行政区|北京|天津|上海|重庆|河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|广东|海南|四川|贵州|云南|陕西|甘肃|青海|台湾|内蒙古|广西|西藏|宁夏|新疆|香港|澳门)/;
+
+    function buildCityQueries(rawCity) {
+      const queries = [];
+      const addQuery = (value) => {
+        const query = String(value || "").replace(/\s+/g, "").trim();
+        if (query && !queries.includes(query)) queries.push(query);
+      };
+
+      const parts = String(rawCity || "")
+        .split(/[\s,，、/\\]+/)
+        .map(part => part.trim())
+        .filter(Boolean);
+
+      parts.forEach(part => {
+        const withoutProvince = part.replace(PROVINCE_PREFIX, "");
+
+        // 优先搜去掉省份后的城市名，避免“福建”这种省级结果抢先命中。
+        if (withoutProvince) {
+          addQuery(withoutProvince);
+
+          const isChineseCity = /[\u4e00-\u9fa5]/.test(withoutProvince);
+          const hasCitySuffix = /(?:市|州|盟|地区|县|区|旗)$/.test(withoutProvince);
+          if (isChineseCity && !hasCitySuffix) {
+            addQuery(`${withoutProvince}市`);
+          }
+        }
+
+        if (withoutProvince && part !== withoutProvince) addQuery(part);
+      });
+
+      addQuery(rawCity);
+      return queries;
+    }
+
+    const PROVINCE_CAPITALS = {
+      "北京": { name: "北京", lat: 39.9042, lon: 116.4074 },
+      "天津": { name: "天津", lat: 39.3434, lon: 117.3616 },
+      "上海": { name: "上海", lat: 31.2304, lon: 121.4737 },
+      "重庆": { name: "重庆", lat: 29.5630, lon: 106.5516 },
+      "河北": { name: "石家庄", lat: 38.0428, lon: 114.5149 },
+      "山西": { name: "太原", lat: 37.8706, lon: 112.5489 },
+      "辽宁": { name: "沈阳", lat: 41.8057, lon: 123.4315 },
+      "吉林": { name: "长春", lat: 43.8171, lon: 125.3235 },
+      "黑龙江": { name: "哈尔滨", lat: 45.8038, lon: 126.5349 },
+      "江苏": { name: "南京", lat: 32.0603, lon: 118.7969 },
+      "浙江": { name: "杭州", lat: 30.2741, lon: 120.1551 },
+      "安徽": { name: "合肥", lat: 31.8206, lon: 117.2272 },
+      "福建": { name: "福州", lat: 26.0745, lon: 119.2965 },
+      "江西": { name: "南昌", lat: 28.6820, lon: 115.8579 },
+      "山东": { name: "济南", lat: 36.6512, lon: 117.1201 },
+      "河南": { name: "郑州", lat: 34.7466, lon: 113.6254 },
+      "湖北": { name: "武汉", lat: 30.5928, lon: 114.3055 },
+      "湖南": { name: "长沙", lat: 28.2282, lon: 112.9388 },
+      "广东": { name: "广州", lat: 23.1291, lon: 113.2644 },
+      "海南": { name: "海口", lat: 20.0440, lon: 110.1999 },
+      "四川": { name: "成都", lat: 30.5728, lon: 104.0668 },
+      "贵州": { name: "贵阳", lat: 26.6470, lon: 106.6302 },
+      "云南": { name: "昆明", lat: 25.0389, lon: 102.7183 },
+      "陕西": { name: "西安", lat: 34.3416, lon: 108.9398 },
+      "甘肃": { name: "兰州", lat: 36.0611, lon: 103.8343 },
+      "青海": { name: "西宁", lat: 36.6171, lon: 101.7782 },
+      "台湾": { name: "台北", lat: 25.0330, lon: 121.5654 },
+      "内蒙古": { name: "呼和浩特", lat: 40.8424, lon: 111.7500 },
+      "广西": { name: "南宁", lat: 22.8170, lon: 108.3665 },
+      "西藏": { name: "拉萨", lat: 29.6520, lon: 91.1721 },
+      "宁夏": { name: "银川", lat: 38.4872, lon: 106.2309 },
+      "新疆": { name: "乌鲁木齐", lat: 43.8256, lon: 87.6168 },
+      "香港": { name: "香港", lat: 22.3193, lon: 114.1694 },
+      "澳门": { name: "澳门", lat: 22.1987, lon: 113.5439 }
+    };
+
+    const CITY_COORDS = {
+      "厦门": { name: "厦门", admin1: "福建", lat: 24.4798, lon: 118.0819 },
+      "三亚": { name: "三亚", admin1: "海南", lat: 18.2528, lon: 109.5119 },
+      "青岛": { name: "青岛", admin1: "山东", lat: 36.0671, lon: 120.3826 },
+      "大连": { name: "大连", admin1: "辽宁", lat: 38.9140, lon: 121.6147 },
+      "北海": { name: "北海", admin1: "广西", lat: 21.4813, lon: 109.1193 },
+      "桂林": { name: "桂林", admin1: "广西", lat: 25.2736, lon: 110.2900 },
+      "阳朔": { name: "阳朔", admin1: "广西", lat: 24.7784, lon: 110.4966 },
+      "涠洲岛": { name: "涠洲岛", admin1: "广西", lat: 21.0330, lon: 109.1000 },
+      "丽江": { name: "丽江", admin1: "云南", lat: 26.8721, lon: 100.2299 },
+      "大理": { name: "大理", admin1: "云南", lat: 25.6065, lon: 100.2676 },
+      "香格里拉": { name: "香格里拉", admin1: "云南", lat: 27.8253, lon: 99.7065 },
+      "西双版纳": { name: "西双版纳", admin1: "云南", lat: 22.0074, lon: 100.7976 },
+      "腾冲": { name: "腾冲", admin1: "云南", lat: 25.0200, lon: 98.4900 },
+      "敦煌": { name: "敦煌", admin1: "甘肃", lat: 40.1421, lon: 94.6620 },
+      "张家界": { name: "张家界", admin1: "湖南", lat: 29.1171, lon: 110.4792 },
+      "凤凰": { name: "凤凰", admin1: "湖南", lat: 27.9483, lon: 109.5996 },
+      "黄山": { name: "黄山", admin1: "安徽", lat: 29.7147, lon: 118.3375 },
+      "宏村": { name: "宏村", admin1: "安徽", lat: 30.0030, lon: 117.9980 },
+      "苏州": { name: "苏州", admin1: "江苏", lat: 31.2989, lon: 120.5853 },
+      "无锡": { name: "无锡", admin1: "江苏", lat: 31.4912, lon: 120.3119 },
+      "周庄": { name: "周庄", admin1: "江苏", lat: 31.1160, lon: 120.8450 },
+      "同里": { name: "同里", admin1: "江苏", lat: 31.1600, lon: 120.7200 },
+      "乌镇": { name: "乌镇", admin1: "浙江", lat: 30.7450, lon: 120.4850 },
+      "宁波": { name: "宁波", admin1: "浙江", lat: 29.8683, lon: 121.5440 },
+      "舟山": { name: "舟山", admin1: "浙江", lat: 29.9853, lon: 122.2072 },
+      "温州": { name: "温州", admin1: "浙江", lat: 28.0006, lon: 120.6724 },
+      "普陀山": { name: "普陀山", admin1: "浙江", lat: 29.9860, lon: 122.3860 },
+      "千岛湖": { name: "千岛湖", admin1: "浙江", lat: 29.6050, lon: 119.0420 },
+      "莫干山": { name: "莫干山", admin1: "浙江", lat: 30.6100, lon: 119.8900 },
+      "西塘": { name: "西塘", admin1: "浙江", lat: 30.9450, lon: 120.8850 },
+      "泉州": { name: "泉州", admin1: "福建", lat: 24.8741, lon: 118.6757 },
+      "武夷山": { name: "武夷山", admin1: "福建", lat: 27.7565, lon: 118.0353 },
+      "平潭": { name: "平潭", admin1: "福建", lat: 25.4988, lon: 119.7906 },
+      "烟台": { name: "烟台", admin1: "山东", lat: 37.4638, lon: 121.4479 },
+      "威海": { name: "威海", admin1: "山东", lat: 37.5131, lon: 122.1204 },
+      "泰山": { name: "泰山", admin1: "山东", lat: 36.2540, lon: 117.1010 },
+      "曲阜": { name: "曲阜", admin1: "山东", lat: 35.5806, lon: 116.9865 },
+      "秦皇岛": { name: "秦皇岛", admin1: "河北", lat: 39.9354, lon: 119.5996 },
+      "北戴河": { name: "北戴河", admin1: "河北", lat: 39.8340, lon: 119.5180 },
+      "深圳": { name: "深圳", admin1: "广东", lat: 22.5431, lon: 114.0579 },
+      "珠海": { name: "珠海", admin1: "广东", lat: 22.2710, lon: 113.5767 },
+      "汕头": { name: "汕头", admin1: "广东", lat: 23.3541, lon: 116.6819 },
+      "潮州": { name: "潮州", admin1: "广东", lat: 23.6567, lon: 116.6226 },
+      "呼伦贝尔": { name: "呼伦贝尔", admin1: "内蒙古", lat: 49.2116, lon: 119.7658 },
+      "阿尔山": { name: "阿尔山", admin1: "内蒙古", lat: 47.1774, lon: 119.9436 },
+      "长白山": { name: "长白山", admin1: "吉林", lat: 42.4167, lon: 128.0667 },
+      "林芝": { name: "林芝", admin1: "西藏", lat: 29.6490, lon: 94.3615 },
+      "九寨沟": { name: "九寨沟", admin1: "四川", lat: 33.2600, lon: 103.9186 },
+      "峨眉山": { name: "峨眉山", admin1: "四川", lat: 29.6012, lon: 103.4845 },
+      "稻城": { name: "稻城", admin1: "四川", lat: 29.0379, lon: 100.2970 },
+      "康定": { name: "康定", admin1: "四川", lat: 30.0550, lon: 101.9630 },
+      "乐山": { name: "乐山", admin1: "四川", lat: 29.5521, lon: 103.7656 },
+      "都江堰": { name: "都江堰", admin1: "四川", lat: 31.0020, lon: 103.6220 },
+      "西昌": { name: "西昌", admin1: "四川", lat: 27.8940, lon: 102.2640 },
+      "华山": { name: "华山", admin1: "陕西", lat: 34.4836, lon: 110.0838 },
+      "平遥": { name: "平遥", admin1: "山西", lat: 37.1890, lon: 112.1744 },
+      "婺源": { name: "婺源", admin1: "江西", lat: 29.2480, lon: 117.8610 },
+      "景德镇": { name: "景德镇", admin1: "江西", lat: 29.2687, lon: 117.1784 },
+      "东京": { name: "东京", admin1: "日本", lat: 35.6762, lon: 139.6503 },
+      "大阪": { name: "大阪", admin1: "日本", lat: 34.6937, lon: 135.5023 },
+      "京都": { name: "京都", admin1: "日本", lat: 35.0116, lon: 135.7681 },
+      "札幌": { name: "札幌", admin1: "日本", lat: 43.0621, lon: 141.3544 },
+      "冲绳": { name: "冲绳", admin1: "日本", lat: 26.2124, lon: 127.6809 },
+      "首尔": { name: "首尔", admin1: "韩国", lat: 37.5665, lon: 126.9780 },
+      "釜山": { name: "釜山", admin1: "韩国", lat: 35.1796, lon: 129.0756 },
+      "济州岛": { name: "济州岛", admin1: "韩国", lat: 33.4996, lon: 126.5312 },
+      "曼谷": { name: "曼谷", admin1: "泰国", lat: 13.7563, lon: 100.5018 },
+      "清迈": { name: "清迈", admin1: "泰国", lat: 18.7883, lon: 98.9853 },
+      "普吉岛": { name: "普吉岛", admin1: "泰国", lat: 7.8804, lon: 98.3923 },
+      "新加坡": { name: "新加坡", admin1: "新加坡", lat: 1.3521, lon: 103.8198 },
+      "吉隆坡": { name: "吉隆坡", admin1: "马来西亚", lat: 3.1390, lon: 101.6869 },
+      "巴厘岛": { name: "巴厘岛", admin1: "印尼", lat: -8.4095, lon: 115.1889 },
+      "悉尼": { name: "悉尼", admin1: "澳大利亚", lat: -33.8688, lon: 151.2093 },
+      "墨尔本": { name: "墨尔本", admin1: "澳大利亚", lat: -37.8136, lon: 144.9631 },
+      "巴黎": { name: "巴黎", admin1: "法国", lat: 48.8566, lon: 2.3522 },
+      "伦敦": { name: "伦敦", admin1: "英国", lat: 51.5074, lon: -0.1278 },
+      "罗马": { name: "罗马", admin1: "意大利", lat: 41.9028, lon: 12.4964 },
+      "纽约": { name: "纽约", admin1: "美国", lat: 40.7128, lon: -74.0060 },
+      "洛杉矶": { name: "洛杉矶", admin1: "美国", lat: 34.0522, lon: -118.2437 },
+      "旧金山": { name: "旧金山", admin1: "美国", lat: 37.7749, lon: -122.4194 },
+      "温哥华": { name: "温哥华", admin1: "加拿大", lat: 49.2827, lon: -123.1207 },
+      "多伦多": { name: "多伦多", admin1: "加拿大", lat: 43.6532, lon: -79.3832 },
+      "迪拜": { name: "迪拜", admin1: "阿联酋", lat: 25.2048, lon: 55.2708 },
+      "马尔代夫": { name: "马尔代夫", admin1: "马尔代夫", lat: 4.1755, lon: 73.5093 }
+    };
+
+    Object.entries(PROVINCE_CAPITALS).forEach(([province, capital]) => {
+      if (!CITY_COORDS[capital.name]) {
+        CITY_COORDS[capital.name] = { name: capital.name, admin1: province, lat: capital.lat, lon: capital.lon };
+      }
+    });
+
+    const SCENIC_ALIASES = {
+      "鼓浪屿": "厦门",
+      "曾厝垵": "厦门",
+      "环岛路": "厦门",
+      "西湖": "杭州",
+      "外滩": "上海",
+      "迪士尼": "上海",
+      "故宫": "北京",
+      "环球影城": "北京",
+      "兵马俑": "西安",
+      "洱海": "大理",
+      "玉龙雪山": "丽江",
+      "天涯海角": "三亚",
+      "亚龙湾": "三亚",
+      "蜈支洲岛": "三亚",
+      "熊猫基地": "成都",
+      "洪崖洞": "重庆",
+      "鸣沙山": "敦煌",
+      "张家界国家森林公园": "张家界"
+    };
+
+    const SCENIC_COORDS = {
+      "青海湖": { name: "青海湖", admin1: "青海", lat: 36.9000, lon: 100.2000 },
+      "茶卡盐湖": { name: "茶卡盐湖", admin1: "青海", lat: 36.7000, lon: 99.0800 },
+      "张掖丹霞": { name: "张掖丹霞", admin1: "甘肃", lat: 38.9300, lon: 100.4500 },
+      "稻城亚丁": { name: "稻城亚丁", admin1: "四川", lat: 28.4400, lon: 100.3100 },
+      "长白山天池": { name: "长白山天池", admin1: "吉林", lat: 42.0000, lon: 128.0600 }
+    };
+
+    function normalizePlaceText(raw) {
+      return String(raw || "").replace(/\s+/g, "").replace(/[，,]/g, "");
+    }
+
+    function stripAdminSuffix(text) {
+      return String(text || "").replace(/(壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区|省|市)$/g, "");
+    }
+
+    function makeLocalResult(name, admin1, lat, lon, extra = {}) {
+      return Object.assign({
+        name,
+        admin1,
+        country: "中国",
+        latitude: lat,
+        longitude: lon
+      }, extra);
+    }
+
+    function localLookup(rawCity) {
+      const text = normalizePlaceText(rawCity);
+      if (!text) return null;
+
+      for (const [spot, cityKey] of Object.entries(SCENIC_ALIASES)) {
+        if (text.includes(spot) && CITY_COORDS[cityKey]) {
+          const city = CITY_COORDS[cityKey];
+          return makeLocalResult(city.name, city.admin1, city.lat, city.lon, { matchedSpot: spot });
+        }
+      }
+
+      for (const [spot, spotCity] of Object.entries(SCENIC_COORDS)) {
+        if (text.includes(spot)) {
+          return makeLocalResult(spotCity.name, spotCity.admin1, spotCity.lat, spotCity.lon, { matchedSpot: spot });
+        }
+      }
+
+      const withoutProvince = stripAdminSuffix(text.replace(PROVINCE_PREFIX, ""));
+      const clean = stripAdminSuffix(text);
+      const candidates = [text, clean, withoutProvince];
+
+      for (const candidate of candidates) {
+        if (CITY_COORDS[candidate]) {
+          const city = CITY_COORDS[candidate];
+          return makeLocalResult(city.name, city.admin1, city.lat, city.lon);
+        }
+      }
+
+      const cityKeys = Object.keys(CITY_COORDS).sort((a, b) => b.length - a.length);
+      for (const key of cityKeys) {
+        if (key.length >= 2 && text.includes(key)) {
+          const city = CITY_COORDS[key];
+          return makeLocalResult(city.name, city.admin1, city.lat, city.lon);
+        }
+      }
+
+      for (const candidate of candidates) {
+        if (PROVINCE_CAPITALS[candidate]) {
+          const capital = PROVINCE_CAPITALS[candidate];
+          return makeLocalResult(capital.name, candidate, capital.lat, capital.lon, { viaProvince: candidate });
+        }
+      }
+
+      for (const [province, capital] of Object.entries(PROVINCE_CAPITALS)) {
+        if (text.includes(capital.name)) {
+          return makeLocalResult(capital.name, province, capital.lat, capital.lon);
+        }
+      }
+
+      return null;
+    }
+
+    async function resolveCity(city) {
+      const local = localLookup(city);
+      if (local) return [local];
+      try {
+        return await searchCities(city);
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function splitDestinationInput(raw) {
+      const parts = String(raw || "")
+        .replace(/[→>]/g, "、")
+        .replace(/[、，,;；\/\n\r]+/g, "\u0001")
+        .replace(/\s+/g, "\u0001")
+        .split("\u0001")
+        .map(part => part.trim())
+        .filter(Boolean);
+
+      const merged = [];
+      for (let i = 0; i < parts.length; i++) {
+        const current = parts[i];
+        if (isProvincePrefix(current)) {
+          if (merged.length && !isProvincePrefix(merged[merged.length - 1]) && !isProvinceName(merged[merged.length - 1])) {
+            merged[merged.length - 1] += current;
+            continue;
+          }
+          if (i + 1 < parts.length && !isProvinceName(parts[i + 1])) {
+            merged.push(current + parts[i + 1]);
+            i += 1;
+            continue;
+          }
+        }
+        if (!merged.includes(current)) merged.push(current);
+      }
+      return merged;
+    }
+
+    const MUNICIPALITY_NAMES = new Set(["北京", "天津", "上海", "重庆", "香港", "澳门"]);
+
+    function isProvinceName(token) {
+      const clean = stripAdminSuffix(normalizePlaceText(token));
+      return Boolean(PROVINCE_CAPITALS[clean]);
+    }
+
+    function isProvincePrefix(token) {
+      const clean = stripAdminSuffix(normalizePlaceText(token));
+      return Boolean(PROVINCE_CAPITALS[clean]) && !MUNICIPALITY_NAMES.has(clean);
+    }
+
+    async function resolveDestinations(tokens) {
+      const settled = await Promise.all(tokens.map(async token => {
+        try {
+          const results = await resolveCity(token);
+          return { token, results };
+        } catch (error) {
+          return { token, results: [] };
+        }
+      }));
+
+      const cities = [];
+      settled.forEach(({ token, results }) => {
+        if (!results.length) {
+          if (!cities.some(c => c.label === token)) {
+            cities.push({
+              name: token,
+              admin1: "",
+              label: token,
+              latitude: null,
+              longitude: null,
+              unresolved: true
+            });
+          }
+          return;
+        }
+        const picked = results[0];
+        const label = [picked.name, picked.admin1].filter(Boolean).join("，");
+        if (cities.some(c => c.label === label)) return;
+        cities.push({
+          name: picked.name,
+          admin1: picked.admin1 || "",
+          label,
+          latitude: picked.latitude,
+          longitude: picked.longitude,
+          viaProvince: picked.viaProvince || "",
+          matchedSpot: picked.matchedSpot || ""
+        });
+      });
+      return cities;
+    }
+
+    async function searchCities(city) {
+      const queries = buildCityQueries(city);
+      let lastError = null;
+
+      for (const query of queries) {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=zh&format=json`;
+        try {
+          const data = await fetchJson(url);
+          const results = data.results || [];
+          if (results.length) return results;
+        } catch (error) {
+          lastError = error;
+          // 某个别名请求失败时，继续尝试下一个地名写法。
+        }
+      }
+
+      if (lastError) throw lastError;
+      return [];
+    }
+
+    function normalizeWeatherDay(date, raw, source) {
+      return {
+        date,
+        max: raw.temperature_2m_max?.[0] ?? null,
+        min: raw.temperature_2m_min?.[0] ?? null,
+        precip: raw.precipitation_sum?.[0] ?? null,
+        prob: raw.precipitation_probability_max?.[0] ?? null,
+        code: raw.weather_code?.[0] ?? null,
+        wind: raw.wind_speed_10m_max?.[0] ?? null,
+        source
+      };
+    }
+
+    function weatherCodeText(code) {
+      const map = {
+        0: "晴",
+        1: "大致晴朗",
+        2: "局部多云",
+        3: "阴",
+        45: "雾",
+        48: "雾凇",
+        51: "小毛毛雨",
+        53: "毛毛雨",
+        55: "浓毛毛雨",
+        56: "冻毛毛雨",
+        57: "强冻毛毛雨",
+        61: "小雨",
+        63: "中雨",
+        65: "大雨",
+        66: "冻雨",
+        67: "强冻雨",
+        71: "小雪",
+        73: "中雪",
+        75: "大雪",
+        77: "雪粒",
+        80: "小阵雨",
+        81: "阵雨",
+        82: "强阵雨",
+        85: "阵雪",
+        86: "强阵雪",
+        95: "雷阵雨",
+        96: "雷雨伴冰雹",
+        99: "强雷雨伴冰雹"
+      };
+      return map[code] || "天气未知";
+    }
+
+    function summarizeWeather(days) {
+      const maxValues = days.map(d => d.max).filter(v => v !== null && v !== undefined);
+      const minValues = days.map(d => d.min).filter(v => v !== null && v !== undefined);
+      const rainDays = days.filter(d => (d.precip ?? 0) >= 1 || (d.prob ?? 0) >= 50).length;
+      const snowDays = days.filter(d => [71, 73, 75, 77, 85, 86].includes(d.code)).length;
+      const maxPrecip = Math.max(0, ...days.map(d => d.precip ?? 0));
+      const maxWind = Math.max(0, ...days.map(d => d.wind ?? 0));
+      const maxProb = Math.max(0, ...days.map(d => d.prob ?? 0));
+
+      return {
+        max: maxValues.length ? Math.max(...maxValues) : null,
+        min: minValues.length ? Math.min(...minValues) : null,
+        rainDays,
+        snowDays,
+        maxPrecip,
+        maxWind,
+        maxProb
+      };
+    }
+
+    async function fetchWeather(lat, lon, start, end) {
+      const requestedDates = getDateRange(start, end);
+      const weatherMap = {};
+      let forecastOk = false;
+
+      try {
+        const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=16`;
+        const forecast = await fetchJson(forecastUrl);
+        forecastOk = Boolean(forecast.daily?.time?.length);
+        forecast.daily.time.forEach((date, index) => {
+          weatherMap[date] = normalizeWeatherDay(date, {
+            temperature_2m_max: [forecast.daily.temperature_2m_max[index]],
+            temperature_2m_min: [forecast.daily.temperature_2m_min[index]],
+            precipitation_sum: [forecast.daily.precipitation_sum[index]],
+            precipitation_probability_max: [forecast.daily.precipitation_probability_max[index]],
+            weather_code: [forecast.daily.weather_code[index]],
+            wind_speed_10m_max: [forecast.daily.wind_speed_10m_max[index]]
+          }, "forecast");
+        });
+      } catch (error) {
+        forecastOk = false;
+      }
+
+      const missingDates = requestedDates.filter(date => !weatherMap[date]);
+
+      if (missingDates.length) {
+        const sortedMissing = [...missingDates].sort();
+        const archiveDates = sortedMissing.map(date => date < todayString() ? date : shiftYear(date, -1));
+        const archiveStart = archiveDates[0];
+        const archiveEnd = archiveDates[archiveDates.length - 1];
+
+        try {
+          const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${archiveStart}&end_date=${archiveEnd}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto`;
+          const archive = await fetchJson(archiveUrl);
+          if (archive.daily?.time?.length) {
+            archive.daily.time.forEach((archiveDate, index) => {
+              const originalDate = sortedMissing[index];
+              if (!originalDate || weatherMap[originalDate]) return;
+              weatherMap[originalDate] = normalizeWeatherDay(originalDate, {
+                temperature_2m_max: [archive.daily.temperature_2m_max[index]],
+                temperature_2m_min: [archive.daily.temperature_2m_min[index]],
+                precipitation_sum: [archive.daily.precipitation_sum[index]],
+                weather_code: [archive.daily.weather_code[index]],
+                wind_speed_10m_max: [archive.daily.wind_speed_10m_max[index]]
+              }, "climate");
+            });
+          }
+        } catch (error) {
+          // 历史同期数据失败时，保留已获取的预报日期，其余日期交给手动补充。
+        }
+      }
+
+      const days = requestedDates.map(date => weatherMap[date]).filter(Boolean);
+      if (!days.length) throw new Error("没有获取到可用天气");
+
+      const climateCount = days.filter(d => d.source === "climate").length;
+      let sourceLabel = "未来预报";
+      if (climateCount === days.length) sourceLabel = "去年同期气候参考，不是实时预报";
+      else if (climateCount > 0) sourceLabel = "部分日期为去年同期气候参考";
+      else if (!forecastOk) sourceLabel = "天气数据不完整";
+
+      return {
+        days,
+        summary: summarizeWeather(days),
+        sourceLabel
+      };
+    }
+
+    function mergeCityWeather(list) {
+      const good = list.filter(item => Array.isArray(item.days) && item.days.length);
+      if (!good.length) return null;
+      const isSnowCode = code => [71, 73, 75, 77, 85, 86].includes(code);
+      const dateMap = {};
+
+      good.forEach(item => {
+        item.days.forEach(day => {
+          const rainy = (day.precip ?? 0) >= 1 || (day.prob ?? 0) >= 50;
+          const snowy = isSnowCode(day.code);
+          const current = dateMap[day.date];
+          if (!current) {
+            dateMap[day.date] = {
+              date: day.date,
+              min: day.min,
+              max: day.max,
+              precip: day.precip ?? 0,
+              prob: day.prob ?? 0,
+              wind: day.wind ?? 0,
+              code: day.code,
+              source: day.source,
+              rainFlag: rainy,
+              snowFlag: snowy
+            };
+            return;
+          }
+          if (day.min !== null && day.min !== undefined) {
+            current.min = current.min === null || current.min === undefined ? day.min : Math.min(current.min, day.min);
+          }
+          if (day.max !== null && day.max !== undefined) {
+            current.max = current.max === null || current.max === undefined ? day.max : Math.max(current.max, day.max);
+          }
+          current.precip = Math.max(current.precip ?? 0, day.precip ?? 0);
+          current.prob = Math.max(current.prob ?? 0, day.prob ?? 0);
+          current.wind = Math.max(current.wind ?? 0, day.wind ?? 0);
+          current.rainFlag = current.rainFlag || rainy;
+          current.snowFlag = current.snowFlag || snowy;
+          if (current.source !== "climate" || day.source !== "climate") current.source = "forecast";
+        });
+      });
+
+      const days = Object.keys(dateMap).sort().map(date => {
+        const day = dateMap[date];
+        if (day.snowFlag) day.code = 71;
+        else if (day.rainFlag && !isSnowCode(day.code)) day.code = 80;
+        return {
+          date: day.date,
+          min: day.min,
+          max: day.max,
+          precip: day.precip,
+          prob: day.prob,
+          wind: day.wind,
+          code: day.code,
+          source: day.source
+        };
+      });
+
+      const climateCount = days.filter(d => d.source === "climate").length;
+      let sourceLabel = "未来预报";
+      if (climateCount === days.length) sourceLabel = "去年同期气候参考，不是实时预报";
+      else if (climateCount > 0) sourceLabel = "部分日期为去年同期气候参考";
+      if (good.length > 1) sourceLabel += ` · 已合并 ${good.length} 个目的地`;
+
+      const citySummaries = list.map(item => {
+        if (!item.days) {
+          return {
+            name: item.name || item.label || "目的地",
+            label: item.label || item.name || "",
+            rangeStart: item.rangeStart || "",
+            rangeEnd: item.rangeEnd || "",
+            error: true,
+            unresolved: Boolean(item.unresolved)
+          };
+        }
+        return {
+          name: item.name || item.label || "目的地",
+          label: item.label || item.name || "",
+          rangeStart: item.rangeStart || "",
+          rangeEnd: item.rangeEnd || "",
+          min: item.summary.min,
+          max: item.summary.max,
+          rainDays: item.summary.rainDays,
+          snowDays: item.summary.snowDays,
+          sourceLabel: item.sourceLabel || ""
+        };
+      });
+
+      return {
+        days,
+        summary: summarizeWeather(days),
+        sourceLabel,
+        citySummaries,
+        cityCount: good.length
+      };
+    }
+
+    async function fetchWeatherForCities(cities, start, end) {
+      const list = (cities || []).filter(city => city && city.name);
+      if (!list.length) return null;
+      const hasLocated = list.some(city => city.latitude !== null && city.latitude !== undefined && city.longitude !== null && city.longitude !== undefined);
+      if (!hasLocated) return null;
+
+      const settled = await Promise.all(list.map(async city => {
+        const base = {
+          name: city.name,
+          label: city.label,
+          city,
+          rangeStart: city.start || start,
+          rangeEnd: city.end || end
+        };
+        if (city.latitude === null || city.latitude === undefined || city.longitude === null || city.longitude === undefined) {
+          return Object.assign({}, base, { error: true, unresolved: true });
+        }
+        try {
+          const weather = await fetchWeather(city.latitude, city.longitude, base.rangeStart, base.rangeEnd);
+          return Object.assign(base, weather);
+        } catch (error) {
+          return Object.assign({}, base, { error: true });
+        }
+      }));
+      return mergeCityWeather(settled);
+    }
+
+    function deriveFlags(weather) {
+      const summary = weather?.summary || {};
+      const min = summary.min ?? 99;
+      const max = summary.max ?? -99;
+      return {
+        hot: max >= 30,
+        cold: min <= 5 && min > 0,
+        freezing: min <= 0,
+        rain: (summary.rainDays || 0) > 0 || (summary.maxPrecip || 0) >= 1 || (summary.maxProb || 0) >= 50,
+        snow: (summary.snowDays || 0) > 0,
+        wind: (summary.maxWind || 0) >= 30
+      };
+    }
+
+    function effectiveFlags() {
+      const flags = deriveFlags(state.weather);
+      Object.keys(state.manual || {}).forEach(key => {
+        if (typeof state.manual[key] === "boolean") flags[key] = state.manual[key];
+      });
+      return flags;
+    }
+
+    function addItem(category, text) {
+      const cleanText = text.trim();
+      if (!cleanText) return;
+      category.items.push({
+        id: stableId(category.id + "|" + cleanText),
+        text: cleanText,
+        checked: false,
+        custom: false
+      });
+    }
+
+    const DESTINATION_PROFILES = [
+      {
+        key: "snow",
+        label: "冰雪目的地",
+        keywords: ["哈尔滨", "雪乡", "漠河", "亚布力", "长春", "吉林", "长白山"],
+        items: ["羽绒服", "手套、帽子和围巾", "暖宝宝"]
+      },
+      {
+        key: "plateau",
+        label: "高原目的地",
+        keywords: ["拉萨", "林芝", "日喀则", "阿里", "西宁", "青海", "青海湖", "茶卡", "香格里拉", "稻城", "亚丁", "甘南", "川西", "康定"],
+        items: ["便携氧气或抗高反药（按需）", "防晒霜", "太阳镜", "润唇膏和保湿霜"]
+      },
+      {
+        key: "desert",
+        label: "沙漠目的地",
+        keywords: ["敦煌", "中卫", "沙坡头", "巴丹吉林", "鄂尔多斯", "吐鲁番", "哈密", "迪拜"],
+        items: ["防风沙头巾或口罩", "防沙鞋套", "防晒霜", "太阳镜", "润唇膏和保湿霜"]
+      },
+      {
+        key: "tropical",
+        label: "热带目的地",
+        keywords: ["南宁", "崇左", "百色", "西双版纳", "景洪", "德宏", "芒市", "瑞丽", "儋州"],
+        items: ["驱蚊液", "防晒霜", "轻薄透气衣物"]
+      },
+      {
+        key: "karst",
+        label: "山水溶洞",
+        keywords: ["桂林", "阳朔", "贵阳", "安顺", "黄果树", "荔波", "恩施", "宜昌", "三峡", "梵净山", "铜仁", "千岛湖"],
+        items: ["驱蚊液", "防水手机袋", "轻便背包"]
+      },
+      {
+        key: "mountain",
+        label: "山地目的地",
+        keywords: ["黄山", "泰山", "华山", "峨眉山", "张家界", "九寨沟", "武夷山", "庐山", "武功山", "三清山", "雁荡山", "普陀山", "莫干山", "青城山", "衡山", "恒山", "嵩山"],
+        items: ["驱蚊液", "轻便背包", "登山杖（按需）"]
+      },
+      {
+        key: "coastal",
+        label: "海边城市",
+        keywords: ["厦门", "三亚", "海口", "万宁", "陵水", "文昌", "琼海", "北海", "涠洲岛", "钦州", "防城港", "青岛", "威海", "烟台", "日照", "连云港", "舟山", "温州", "台州", "宁德", "漳州", "珠海", "惠州", "深圳", "汕头", "汕尾", "阳江", "茂名", "湛江", "大连", "秦皇岛", "北戴河", "泉州", "平潭", "宁波", "高雄", "花莲", "垦丁"],
+        items: ["泳衣", "防晒霜", "防水手机袋"]
+      },
+      {
+        key: "grassland",
+        label: "草原目的地",
+        keywords: ["呼和浩特", "呼伦贝尔", "锡林郭勒", "乌兰察布", "阿尔山", "张北", "坝上"],
+        items: ["驱蚊液", "防晒霜", "太阳镜"]
+      },
+      {
+        key: "northwest",
+        label: "西北目的地",
+        keywords: ["兰州", "银川", "乌鲁木齐", "嘉峪关", "天水", "张掖", "喀什", "伊犁", "伊宁", "阿勒泰"],
+        items: ["防晒霜", "太阳镜", "润唇膏和保湿霜"]
+      },
+      {
+        key: "spring",
+        label: "四季如春",
+        keywords: ["昆明", "曲靖", "玉溪", "腾冲", "西昌"],
+        items: ["防晒霜", "太阳镜"]
+      },
+      {
+        key: "hkmo",
+        label: "港澳城市",
+        keywords: ["香港", "澳门"],
+        items: ["英标转换插头", "少量港币或八达通"]
+      },
+      {
+        key: "historic",
+        label: "人文古城",
+        keywords: ["西安", "洛阳", "开封", "北京", "南京", "苏州", "绍兴", "平遥", "大理", "丽江", "扬州", "镇江", "嘉兴", "湖州", "徐州", "太原", "南昌", "济南", "郑州", "福州", "潮州", "景德镇", "婺源", "凤凰", "宏村", "西塘", "乌镇", "周庄", "同里", "曲阜", "乐山", "都江堰"],
+        items: ["轻便斜挎包", "便携购物袋"]
+      },
+      {
+        key: "urban",
+        label: "都市目的地",
+        keywords: ["上海", "广州", "天津", "重庆", "成都", "武汉", "长沙", "杭州", "合肥", "沈阳", "石家庄", "无锡", "佛山", "东莞", "台北"],
+        items: ["便携购物袋", "轻便斜挎包"]
+      },
+      {
+        key: "japan",
+        label: "日本目的地",
+        keywords: ["东京", "大阪", "京都", "札幌", "冲绳"],
+        items: ["两脚扁插转换头（日标）", "零钱包"]
+      },
+      {
+        key: "korea",
+        label: "韩国目的地",
+        keywords: ["首尔", "釜山", "济州岛"],
+        items: ["德标转换插头"]
+      },
+      {
+        key: "sea",
+        label: "东南亚海岛",
+        keywords: ["曼谷", "清迈", "普吉岛", "新加坡", "吉隆坡", "巴厘岛", "马尔代夫"],
+        items: ["泳衣", "防晒霜", "驱蚊液", "万能转换插头", "轻薄透气衣物"]
+      },
+      {
+        key: "europe",
+        label: "欧洲城市",
+        keywords: ["巴黎", "伦敦", "罗马"],
+        items: ["欧标转换插头", "防盗斜挎包"]
+      },
+      {
+        key: "namerica",
+        label: "北美城市",
+        keywords: ["纽约", "洛杉矶", "旧金山", "温哥华", "多伦多"],
+        items: ["美标转换插头", "少量小费零钱"]
+      },
+      {
+        key: "oceania",
+        label: "澳洲目的地",
+        keywords: ["悉尼", "墨尔本"],
+        items: ["澳标转换插头", "防晒霜", "太阳镜"]
+      },
+      {
+        key: "city",
+        label: "城市漫游",
+        keywords: [],
+        items: ["便携购物袋", "轻便斜挎包"]
+      }
+    ];
+
+    function getDestinationProfile(city) {
+      const text = String(city || "").replace(/\s+/g, "");
+      if (!text) return null;
+      for (const profile of DESTINATION_PROFILES) {
+        if (profile.keywords.some(keyword => text.includes(keyword))) return profile;
+      }
+      // 任何城市都至少有一份专属补充：没命中特征时使用通用「城市漫游」。
+      return DESTINATION_PROFILES[DESTINATION_PROFILES.length - 1];
+    }
+
+    function getDestinationProfiles(input) {
+      let text = "";
+      if (Array.isArray(input)) {
+        text = input.map(item => typeof item === "string" ? item : (item.label || item.name || "")).join("、");
+      } else if (input && typeof input === "object") {
+        if (Array.isArray(input.cities) && input.cities.length) {
+          text = input.cities.map(c => c.label || c.name || "").join("、");
+        } else {
+          text = String(input.city || "");
+        }
+      } else {
+        text = String(input || "");
+      }
+      text = text.replace(/\s+/g, "");
+      if (!text) return [];
+      const profiles = [];
+      text.split(/[、;；→>]+/).filter(Boolean).forEach(segment => {
+        const profile = getDestinationProfile(segment);
+        if (profile && !profiles.some(item => item.key === profile.key)) profiles.push(profile);
+      });
+      if (!profiles.length) {
+        const profile = getDestinationProfile(text);
+        if (profile) profiles.push(profile);
+      }
+      return profiles;
+    }
+
+    const ITEM_GROUP_RULES = [
+      [/^(?:羽绒服|羽绒服或厚棉服|厚外套|厚外套或风衣|防风外套|防风外套或厚风衣|薄外套|薄外套或长袖衬衫|薄外套或防晒衣|轻便外套)$/, "outer_layer"],
+      [/^(?:防晒霜|高倍防晒霜)$/, "sunscreen"],
+      [/^(?:太阳镜|墨镜)$/, "sunglasses"],
+      [/^(?:润唇膏和保湿霜|润唇膏或保湿霜|润唇膏、保湿霜|润唇膏|保湿霜)$/, "lipcare"],
+      [/^(?:充电宝|移动电源)$/, "powerbank"],
+      [/^(?:折叠伞|雨伞|遮阳伞|轻便雨衣|便携雨衣|一次性雨衣)$/, "rain_gear"],
+      [/^(?:水杯|保温杯|轻便水杯|折叠水杯)$/, "bottle"],
+      [/^(?:拖鞋|凉鞋|沙滩鞋或拖鞋|拖鞋或沙滩鞋|轻便拖鞋或沙滩鞋)$/, "slippers"],
+      [/^(?:泳衣)$/, "swimsuit"],
+      [/^(?:驱蚊液)$/, "bugspray"],
+      [/^(?:防水手机袋)$/, "wetbag"],
+      [/^(?:轻便背包)$/, "backpack"],
+      [/^(?:速干毛巾|浴巾或速干毛巾)$/, "towel"],
+      [/^(?:驱蚊液)$/, "bugspray"],
+      [/^(?:垃圾袋或密封袋|垃圾袋)$/, "trashbag"],
+      [/^(?:旅行洗衣液或洗衣袋|小块肥皂或旅行装洗衣液（青旅手洗）)$/, "laundry"]
+    ];
+
+    function inferItemGroup(text) {
+      for (const [pattern, group] of ITEM_GROUP_RULES) {
+        if (pattern.test(text)) return group;
+      }
+      return null;
+    }
+
+    function buildChecklist(daysCount, flags, scene, gender = "male", budget = "normal", city = "", age = "young") {
+      const genderLabel = gender === "female" ? "女性专属用品" : "男性专属用品";
+      const ageKey = ["young", "middle", "senior"].includes(age) ? age : "young";
+      const ageLabel = ageKey === "senior" ? "老年专属用品" : (ageKey === "middle" ? "中年专属用品" : "青年专属用品");
+      const isBudget = budget === "budget";
+      const destProfiles = getDestinationProfiles(city);
+      const profileKeys = new Set(destProfiles.map(item => item.key));
+      const destTitle = destProfiles.map(item => item.label).join(" + ");
+      const categories = [
+        { id: "final", name: "出发前最后核对", items: [] },
+        { id: "docs", name: "证件与财物", items: [] },
+        { id: "clothes", name: "衣物穿搭", items: [] },
+        ...(destProfiles.length ? [{ id: "dest", name: `目的地专属 · ${destTitle}`, items: [] }] : []),
+        { id: "toiletry", name: "洗护与美妆", items: [] },
+        { id: "digital", name: "电子设备", items: [] },
+        { id: "health", name: "药品与健康", items: [] },
+        { id: "gender", name: genderLabel, items: [] },
+        { id: "age", name: ageLabel, items: [] },
+        ...(isBudget ? [{ id: "budget", name: "穷游省钱装备", items: [] }] : []),
+        { id: "weather", name: "天气专项", items: [] },
+        { id: "misc", name: "杂物与行李", items: [] }
+      ];
+
+      const byId = Object.fromEntries(categories.map(c => [c.id, c]));
+      const seenText = new Set();
+      const seenGroups = new Set();
+      const add = (category, text, group) => {
+        const key = String(text).trim();
+        if (!category || !key) return;
+        const groupKey = group || inferItemGroup(key);
+        if (seenText.has(key)) return;
+        if (groupKey && seenGroups.has(groupKey)) return;
+        seenText.add(key);
+        if (groupKey) seenGroups.add(groupKey);
+        addItem(category, key);
+      };
+
+      const n = Math.max(1, daysCount);
+      const topCount = isBudget ? Math.ceil(n / 3) + 1 : Math.min(5, Math.ceil(n / 2) + 1);
+      const bottomCount = isBudget ? Math.max(1, Math.ceil(n / 3)) : Math.min(4, Math.ceil(n / 2));
+      const underwearCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
+      const sockCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
+
+      [
+        "证件、手机、充电器、钥匙已放随身包",
+        "车票酒店订单已保存；门窗水电已检查"
+      ].forEach(text => add(byId.final, text));
+
+      const ageIdText = ageKey === "senior" ? "老年证或驾照（按需）" : (ageKey === "middle" ? "驾照或工作证（按需）" : "学生证或驾照（按需）");
+      const docsItems = ["身份证、手机、银行卡和少量现金", ageIdText];
+      const overseas = ["japan", "korea", "sea", "europe", "namerica", "oceania"].some(key => profileKeys.has(key))
+        || /日本|韩国|泰国|新加坡|马来|印尼|巴厘|澳洲|澳大利亚|法国|英国|意大利|美国|加拿大|迪拜|阿联酋|马尔代夫|欧洲|出国|境外/.test(String(city || ""));
+      if (overseas) docsItems.push("护照、签证（出境按需）");
+      else if (profileKeys.has("hkmo")) docsItems.push("港澳通行证（按需）");
+      docsItems.forEach(text => add(byId.docs, text));
+
+      const beachy = profileKeys.has("coastal") || profileKeys.has("tropical") || profileKeys.has("sea") || scene === "beach";
+      let shoeText = isBudget ? "耐走的外出鞋" : "舒适好走的鞋";
+      if (profileKeys.has("snow")) shoeText = "防滑保暖鞋";
+      else if (profileKeys.has("mountain") || profileKeys.has("karst") || scene === "outdoor") shoeText = "防滑运动鞋或登山鞋";
+      else if (ageKey === "senior") shoeText = "防滑舒适鞋";
+
+      const slipperText = isBudget
+        ? (beachy ? "轻便拖鞋或沙滩鞋" : "轻便拖鞋（青旅或民宿自备）")
+        : (beachy ? "拖鞋或沙滩鞋" : "拖鞋（酒店不一定提供）");
+
+      [
+        `内衣裤 ×${underwearCount}`,
+        `袜子 ×${sockCount}`,
+        `上衣 ×${topCount}`,
+        `下装 ×${bottomCount}`,
+        shoeText
+      ].forEach(text => add(byId.clothes, text));
+      add(byId.clothes, slipperText, "slippers");
+
+      if (flags.freezing) {
+        ["羽绒服", "保暖内衣、毛衣"].forEach(text => add(byId.clothes, text));
+      } else if (flags.cold) {
+        const coldOuter = profileKeys.has("coastal") ? "防风外套或厚风衣" : "厚外套或风衣";
+        [coldOuter, "毛衣或保暖内衣"].forEach(text => add(byId.clothes, text));
+      } else if (profileKeys.has("coastal")) {
+        add(byId.clothes, "防风外套");
+      } else if (flags.hot) {
+        add(byId.clothes, "薄外套或防晒衣");
+      } else if (flags.wind) {
+        add(byId.clothes, "防风外套");
+      } else {
+        add(byId.clothes, "薄外套或长袖衬衫");
+      }
+
+      destProfiles.forEach(profile => profile.items.forEach(text => add(byId.dest, text)));
+
+      [
+        "牙刷、牙膏",
+        "洗面奶和基础护肤",
+        "纸巾、湿巾和分装袋"
+      ].forEach(text => add(byId.toiletry, text));
+
+      add(byId.digital, "手机充电器、数据线、充电宝和耳机");
+
+      if (ageKey === "senior") {
+        ["感冒药、肠胃药、创可贴", "晕车药（按需）"].forEach(text => add(byId.health, text));
+      } else {
+        ["个人常用药（含晕车药按需）", "感冒药、肠胃药、创可贴"].forEach(text => add(byId.health, text));
+      }
+
+      if (gender === "female") {
+        [
+          `文胸或内衣 ×${isBudget ? Math.max(1, Math.min(n, 3)) : Math.max(1, Math.min(4, Math.ceil(n / 2)))}`,
+          "安全裤、打底裤、卫生巾等经期用品",
+          "卸妆、化妆品、发圈梳子（按需）"
+        ].forEach(text => add(byId.gender, text));
+      } else {
+        [
+          "剃须刀和剃须泡沫",
+          "配饰或隐形眼镜（按需）"
+        ].forEach(text => add(byId.gender, text));
+      }
+
+      const ageItems = {
+        young: [
+          "防磨脚贴",
+          "耳塞眼罩（青旅按需）",
+          "手机挂绳或备用电池"
+        ],
+        middle: [
+          "护颈枕或腰靠（长途用）",
+          "备用近视镜或老花镜（按需）",
+          "便携血压计（按需）"
+        ],
+        senior: [
+          "每日处方药和用药清单（带够全程）",
+          "病历、医保卡和紧急联系人卡",
+          "折叠手杖或拐杖（按需）",
+          "护膝护腰或薄披肩（按需）"
+        ]
+      };
+      ageItems[ageKey].forEach(text => add(byId.age, text));
+
+      if (isBudget) {
+        [
+          "轻便双肩包（省行李费）",
+          "折叠水杯",
+          "速干毛巾",
+          "一次性内衣裤或旅行洗衣液（按需）"
+        ].forEach(text => add(byId.budget, text));
+      }
+
+      if (flags.rain) {
+        add(byId.weather, "防水鞋套");
+      }
+      if (flags.snow) {
+        ["手套、帽子和围巾", "暖宝宝", "润唇膏和保湿霜"].forEach(text => add(byId.weather, text));
+      }
+      if (flags.hot) {
+        ["防晒霜", "遮阳帽", "太阳镜"].forEach(text => add(byId.weather, text));
+      }
+      if (flags.wind) {
+        add(byId.weather, "防风外套");
+      }
+
+      const rainyRoute = profileKeys.has("mountain") || profileKeys.has("karst") || scene === "outdoor";
+      const rainGear = rainyRoute ? "轻便雨衣" : "折叠伞";
+      const needRainGear = flags.rain || rainyRoute || (!flags.snow && !flags.freezing && !flags.hot);
+      if (needRainGear) add(byId.misc, rainGear);
+      ["水杯", "零食", "零钱"].forEach(text => add(byId.misc, text));
+
+      if (scene === "business") {
+        ["正装或衬衫", "皮鞋"].forEach(text => add(byId.clothes, text));
+        add(byId.digital, "电脑、会议材料和笔记本");
+      }
+      if (scene === "beach") {
+        ["泳衣", "拖鞋或沙滩鞋", "防水手机袋", "浴巾或速干毛巾"].forEach(text => add(byId.dest || byId.weather, text));
+      }
+      if (scene === "outdoor") {
+        ["轻便背包", "驱蚊液", "轻便雨衣"].forEach(text => add(byId.misc, text));
+      }
+      if (scene === "family") {
+        ["儿童证件、常用药和换洗衣物", "儿童水杯、湿巾", "小玩具或绘本"].forEach(text => add(byId.docs, text));
+      }
+
+      return categories;
+    }
+
+    function generateChecklist(preserveChecked = true, resetChecked = false) {
+      const daysCount = Math.max(1, getDateRange(state.query.start, state.query.end).length);
+      const oldItems = new Map();
+      const oldCustomByCategory = new Map();
+
+      if (preserveChecked) {
+        state.categories.forEach(cat => {
+          oldCustomByCategory.set(cat.id, []);
+          cat.items.forEach(item => {
+            oldItems.set(item.id, item);
+            if (item.custom) oldCustomByCategory.get(cat.id).push(item);
+          });
+        });
+      }
+
+      const categories = buildChecklist(daysCount, effectiveFlags(), state.scene, state.gender, state.budget, state.query.city, state.age);
+
+      categories.forEach(cat => {
+        cat.items.forEach(item => {
+          const old = oldItems.get(item.id);
+          if (old) {
+            item.custom = old.custom;
+            item.checked = preserveChecked && !resetChecked ? old.checked : false;
+          }
+        });
+
+        if (preserveChecked) {
+          oldCustomByCategory.get(cat.id)?.forEach(customItem => {
+            if (!cat.items.some(item => item.id === customItem.id)) {
+              cat.items.push(customItem);
+            }
+          });
+        }
+      });
+
+      state.categories = categories;
+      state.generatedAt = new Date().toISOString();
+      saveState();
+      renderCategories();
+      updateProgress();
+    }
+
+    function renderCityWeather() {
+      const row = $("cityWeatherRow");
+      if (!row) return;
+      const list = state.weather?.citySummaries;
+      if (!Array.isArray(list) || list.length <= 1) {
+        row.hidden = true;
+        row.innerHTML = "";
+        return;
+      }
+      row.hidden = false;
+      row.innerHTML = list.map(item => {
+        const name = escapeHtml(item.name || item.label || "目的地");
+        const range = item.rangeStart && item.rangeEnd
+          ? `<small>${shortDate(item.rangeStart)}–${shortDate(item.rangeEnd)}</small>`
+          : "";
+        if (item.error) {
+          return `<div class="city-weather-chip error"><strong>${name}${range}</strong><span>--</span><em>${item.unresolved ? "未匹配到天气" : "天气获取失败"}</em></div>`;
+        }
+        const min = item.min !== null && item.min !== undefined ? Math.round(item.min) : "--";
+        const max = item.max !== null && item.max !== undefined ? Math.round(item.max) : "--";
+        const rainText = item.snowDays > 0
+          ? `${item.snowDays} 天有雪`
+          : (item.rainDays > 0 ? `${item.rainDays} 天有雨` : "少雨");
+        return `<div class="city-weather-chip"><strong>${name}${range}</strong><span>${min}° / ${max}°</span><em>${rainText}</em></div>`;
+      }).join("");
+    }
+
+    function renderWeather() {
+      const { start, end } = state.query;
+      weatherPanel.classList.add("show");
+
+      const destProfiles = getDestinationProfiles(state.query);
+      const destLabel = destProfiles.length
+        ? ` · 已按「${destProfiles.map(item => item.label).join(" + ")}」补充清单`
+        : "";
+      const cities = Array.isArray(state.query.cities) ? state.query.cities : [];
+      const titleCity = cities.length > 1
+        ? cities.map(c => c.name).filter(Boolean).join(" → ")
+        : (state.query.city || "目的地");
+      $("weatherTitle").textContent = `${titleCity} · ${shortDate(start)}–${shortDate(end)}`;
+
+      if (state.weather) {
+        const { summary, sourceLabel, days } = state.weather;
+        $("weatherSource").textContent = `${sourceLabel}${destLabel}`;
+        $("statDays").textContent = `${getDateRange(start, end).length} 天`;
+        $("statTemp").textContent = summary.min !== null && summary.max !== null
+          ? `${Math.round(summary.min)}–${Math.round(summary.max)}℃`
+          : "--";
+        $("statRain").textContent = summary.rainDays > 0
+          ? `${summary.rainDays} 天有雨`
+          : (summary.maxProb >= 50 ? "可能有雨" : "暂无明显降雨");
+        $("statSpecial").textContent = [
+          summary.snowDays > 0 ? "可能下雪" : "",
+          summary.maxWind >= 30 ? "风较大" : "",
+          summary.max >= 30 ? "高温" : "",
+          summary.min <= 0 ? "严寒" : ""
+        ].filter(Boolean).join("、") || "无明显极端天气";
+
+        $("dailyScroll").innerHTML = days.map(day => {
+          const temp = day.max !== null && day.min !== null
+            ? `${Math.round(day.min)}° / ${Math.round(day.max)}°`
+            : "--";
+          const rain = day.prob !== null
+            ? `降水 ${day.prob}%`
+            : (day.precip !== null ? `${day.precip}mm` : "");
+          return `
+            <div class="day-card">
+              <div class="date">${shortDate(day.date)} ${weekdayText(day.date)}</div>
+              <div class="temp">${temp}</div>
+              <div class="weather">${weatherCodeText(day.code)}</div>
+              <div class="rain">${rain}</div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        $("weatherSource").textContent = (state.weatherLoading
+          ? "正在获取目的地天气，清单已先按基础行程生成"
+          : "天气暂未获取，可使用下方手动补充") + destLabel;
+        $("statDays").textContent = `${getDateRange(start, end).length} 天`;
+        $("statTemp").textContent = "手动判断";
+        $("statRain").textContent = effectiveFlags().rain ? "有雨" : "未设置";
+        $("statSpecial").textContent = [
+          effectiveFlags().snow ? "下雪" : "",
+          effectiveFlags().wind ? "大风" : "",
+          effectiveFlags().hot ? "高温" : "",
+          effectiveFlags().freezing ? "严寒" : "",
+          effectiveFlags().cold ? "偏冷" : ""
+        ].filter(Boolean).join("、") || "暂无";
+        $("dailyScroll").innerHTML = "";
+      }
+
+      renderCityWeather();
+
+      const flags = effectiveFlags();
+      const advice = [];
+      if (flags.freezing) advice.push("最低气温接近或低于 0℃，优先准备保暖内层、厚外套和防滑鞋。");
+      else if (flags.cold) advice.push("气温偏低，外套、毛衣和保暖内层比单穿厚外套更方便增减。");
+      else if (flags.hot) advice.push("高温天气注意防晒、补水，衣物以透气和方便换洗为主。");
+      if (flags.rain) advice.push("有降雨可能，伞、防水袋和备用鞋袜比多带一件衣服更关键。");
+      if (flags.snow) advice.push("可能降雪，准备防滑、保暖和防湿装备，鞋子优先选防水防滑款。");
+      if (flags.wind) advice.push("风力较大，带一件防风外套，轻量物品注意固定。");
+      if (cities.length > 1) advice.push("多个城市气温跨度大时，按最低温准备保暖层，按最高温准备透气换洗衣物，方便穿脱叠穿。");
+      if (!advice.length) {
+        advice.push(state.weatherLoading
+          ? "天气结果出来后，会自动补充雨具、保暖或防晒物品。"
+          : "气温和降水相对平稳，按天数准备衣物，再补充个人常用物品即可。");
+      }
+      $("weatherAdvice").textContent = advice.join(" ");
+
+      document.querySelectorAll(".manual-btn").forEach(btn => {
+        btn.classList.toggle("active", Boolean(flags[btn.dataset.flag]));
+      });
+    }
+
+    function renderCategories() {
+      categoryGrid.innerHTML = state.categories.map(cat => {
+        const done = cat.items.filter(item => item.checked).length;
+        return `
+          <section class="cat-card">
+            <div class="cat-title">
+              <h3>${escapeHtml(cat.name)}</h3>
+              <span class="cat-count">${done}/${cat.items.length}</span>
+            </div>
+            <ul class="item-list">
+              ${cat.items.map(item => `
+                <li class="item-row ${item.checked ? "done" : ""}" data-id="${escapeHtml(item.id)}">
+                  <label class="item-check">
+                    <input type="checkbox" data-action="toggle" ${item.checked ? "checked" : ""}>
+                    <input class="item-text" data-action="edit" value="${escapeHtml(item.text)}" aria-label="物品名称">
+                  </label>
+                  <button class="delete-btn" type="button" data-action="delete">删除</button>
+                </li>
+              `).join("")}
+            </ul>
+            <form class="add-form" data-cat="${escapeHtml(cat.id)}">
+              <input type="text" placeholder="添加物品，如：相机电池" aria-label="添加物品">
+              <button type="submit">添加</button>
+            </form>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function updateProgress() {
+      const all = state.categories.flatMap(cat => cat.items);
+      const done = all.filter(item => item.checked).length;
+      const percent = all.length ? Math.round(done / all.length * 100) : 0;
+      $("progressBar").style.width = `${percent}%`;
+      $("progressText").textContent = all.length
+        ? `已打包 ${done}/${all.length} 项，完成 ${percent}%`
+        : "还没有物品";
+
+      document.querySelectorAll(".cat-card").forEach((card, index) => {
+        const cat = state.categories[index];
+        if (!cat) return;
+        const doneCount = cat.items.filter(item => item.checked).length;
+        card.querySelector(".cat-count").textContent = `${doneCount}/${cat.items.length}`;
+      });
+    }
+
+    function findItem(id) {
+      for (const cat of state.categories) {
+        const item = cat.items.find(i => i.id === id);
+        if (item) return { cat, item };
+      }
+      return null;
+    }
+
+    function renderAll() {
+      const hasTrip = Boolean(state.query.city && state.query.start && state.query.end);
+      emptyState.style.display = hasTrip ? "none" : "block";
+      weatherPanel.classList.toggle("show", hasTrip);
+      packingPanel.classList.toggle("show", hasTrip && state.categories.length > 0);
+      if (hasTrip) renderWeather();
+      if (state.categories.length) {
+        renderCategories();
+        updateProgress();
+      }
+    }
+
+    function startTrip(tokens, start, end, dayValues = []) {
+      const provisional = tokens.map((token, index) => ({
+        name: token,
+        admin1: "",
+        label: token,
+        latitude: null,
+        longitude: null,
+        unresolved: true,
+        days: tokens.length > 1 ? (clampDays(dayValues[index]) || 2) : 0
+      }));
+      const assigned = assignCityRanges(provisional, start, end);
+      state.query = {
+        city: tokens.join("、"),
+        cities: assigned.cities,
+        start,
+        end: assigned.end || end,
+        days: assigned.totalDays,
+        lat: null,
+        lon: null
+      };
+      state.weather = null;
+      state.weatherLoading = true;
+      state.manual = {};
+      state.planId = null;
+      state.planName = "";
+      generateChecklist(true, true);
+      renderAll();
+      saveState();
+    }
+
+    async function applyCities(cities, startVal, endVal, options = {}) {
+      clearError();
+      candidateWrap.hidden = true;
+      candidateWrap.innerHTML = "";
+
+      const cleanCities = (cities || []).map(city => ({
+        name: String(city.name || city.label || "").trim(),
+        admin1: String(city.admin1 || "").trim(),
+        label: String(city.label || [city.name, city.admin1].filter(Boolean).join("，") || city.name || "").trim(),
+        latitude: city.latitude ?? null,
+        longitude: city.longitude ?? null,
+        unresolved: Boolean(city.unresolved),
+        days: clampDays(city.days),
+        start: String(city.start || ""),
+        end: String(city.end || "")
+      })).filter(city => city.name);
+      const display = cleanCities.map(city => city.label).join("、");
+      if (display) cityInput.value = display;
+      const assigned = assignCityRanges(cleanCities, startVal, endVal);
+      const datedCities = assigned.cities;
+      const finalEnd = assigned.end || endVal;
+      const firstLocated = datedCities.find(city => city.latitude !== null && city.latitude !== undefined);
+      state.query = {
+        city: display || state.query.city || "",
+        cities: datedCities,
+        start: startVal,
+        end: finalEnd,
+        days: assigned.totalDays,
+        lat: firstLocated ? firstLocated.latitude : null,
+        lon: firstLocated ? firstLocated.longitude : null
+      };
+      if (options.resetManual !== false) state.manual = {};
+      state.weather = null;
+      state.weatherLoading = true;
+      searchBtn.disabled = true;
+      searchBtn.textContent = "正在获取天气";
+      renderDayPlanner();
+      renderAll();
+
+      try {
+        state.weather = await fetchWeatherForCities(datedCities, startVal, finalEnd);
+      } catch (error) {
+        state.weather = null;
+      } finally {
+        state.weatherLoading = false;
+        generateChecklist(true, false);
+        renderAll();
+        saveState();
+        searchBtn.disabled = false;
+        searchBtn.textContent = "生成清单";
+      }
+    }
+
+    async function handleSearch(event) {
+      event.preventDefault();
+      clearError();
+      candidateWrap.hidden = true;
+      candidateWrap.innerHTML = "";
+
+      const tokens = splitDestinationInput(cityInput.value);
+      const start = startInput.value;
+      const multi = tokens.length > 1;
+      const dayValues = multi ? currentPlannerDays(tokens.length) : [];
+      let end = endInput.value;
+
+      if (!tokens.length) return showError("请输入目的地，多个城市用顿号、逗号或空格隔开。");
+      if (!start) return showError("请选择出发日期。");
+      if (multi) {
+        const totalDays = dayValues.reduce((sum, day) => sum + day, 0);
+        end = toDateString(addDays(parseDate(start), totalDays - 1));
+        endInput.value = end;
+      }
+      if (!end) return showError("请选择返回日期。");
+      if (end < start) return showError("返回日期不能早于出发日期。");
+
+      startTrip(tokens, start, end, dayValues);
+      searchBtn.disabled = true;
+      searchBtn.textContent = "正在查找地名";
+
+      try {
+        const cities = await resolveDestinations(tokens);
+        if (multi) {
+          cities.forEach((city, index) => {
+            city.days = clampDays(dayValues[index]) || 2;
+          });
+        }
+        await applyCities(cities, start, end, { resetManual: true });
+
+        const provinceNotes = cities.filter(c => c.viaProvince).map(c => `${c.viaProvince}→${c.name}`);
+        const spotNotes = cities.filter(c => c.matchedSpot).map(c => `${c.matchedSpot}→${c.name}`);
+        const unresolvedNames = cities.filter(c => c.unresolved).map(c => c.name);
+        let message = "";
+        if (!state.weather) {
+          message = "已按输入名称生成清单，天气暂未匹配，可手动补充";
+        } else if (cities.length > 1) {
+          const planText = cities.map(c => `${c.name} ${c.days} 天`).join("、");
+          message = unresolvedNames.length
+            ? `已按 ${planText} 合并清单（${unresolvedNames.join("、")}未匹配到天气）`
+            : `已按 ${planText} 合并天气与清单`;
+        } else if (provinceNotes.length) {
+          const [provinceName, cityName] = provinceNotes[0].split("→");
+          message = `已按${provinceName}的省会${cityName}定位`;
+        } else if (spotNotes.length) {
+          const [spot, cityName] = spotNotes[0].split("→");
+          message = `已按${spot}定位到${cityName}`;
+        }
+        if (message) showToast(message);
+      } catch (error) {
+        state.weatherLoading = false;
+        renderAll();
+        showError("地名查询失败，请检查网络后重试；清单已经先生成，可稍后刷新天气。");
+      } finally {
+        searchBtn.disabled = false;
+        searchBtn.textContent = "生成清单";
+      }
+    }
+
+    async function chooseLocation(location, results = []) {
+      const label = [location.name, location.admin1].filter(Boolean).join("，") || location.name;
+      await applyCities([{
+        name: location.name,
+        admin1: location.admin1 || "",
+        label,
+        latitude: location.latitude,
+        longitude: location.longitude
+      }], startInput.value || state.query.start, endInput.value || state.query.end, { resetManual: true });
+    }
+
+    function buildPlainText() {
+      const lines = [];
+      const genderText = state.gender === "female" ? "女性" : "男性";
+      const ageText = state.age === "senior" ? "老年" : (state.age === "middle" ? "中年" : "青年");
+      const budgetText = state.budget === "budget" ? "·穷游" : "";
+      lines.push(`旅行打包清单（${ageText}·${genderText}${budgetText}）：${state.query.city} ${state.query.start} 至 ${state.query.end}`);
+      if ((state.query.cities || []).length > 1) {
+        lines.push(`行程：${state.query.cities.map(c => `${c.name} ${c.days} 天（${shortDate(c.start)}–${shortDate(c.end)}）`).join(" → ")}`);
+      }
+      if (state.weather) {
+        lines.push(`天气：${state.weather.sourceLabel}`);
+      }
+      lines.push("");
+      state.categories.forEach(cat => {
+        lines.push(`【${cat.name}】`);
+        cat.items.forEach(item => {
+          lines.push(`${item.checked ? "[x]" : "[ ]"} ${item.text}`);
+        });
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    form.addEventListener("submit", handleSearch);
+
+    cityInput.addEventListener("input", () => {
+      candidateWrap.hidden = true;
+      renderDayPlanner();
+    });
+
+    startInput.addEventListener("change", () => {
+      renderDayPlanner();
+    });
+
+    dayRows.addEventListener("click", event => {
+      const button = event.target.closest("[data-day-step]");
+      if (!button) return;
+      const days = readPlannerDays();
+      const index = Number(button.dataset.index);
+      if (index < 0 || index >= days.length) return;
+      days[index] = Math.min(60, Math.max(1, days[index] + Number(button.dataset.dayStep)));
+      renderDayPlanner({ days });
+    });
+
+    dayRows.addEventListener("change", event => {
+      const input = event.target.closest(".day-input");
+      if (!input) return;
+      renderDayPlanner({ days: readPlannerDays() });
+    });
+
+    candidateWrap.addEventListener("click", event => {
+      const button = event.target.closest("[data-index]");
+      if (!button) return;
+      const location = pendingCandidates[Number(button.dataset.index)];
+      if (location) chooseLocation(location);
+    });
+
+    document.querySelectorAll(".scene-btn[data-scene]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".scene-btn[data-scene]").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        state.scene = button.dataset.scene;
+        generateChecklist(true);
+        saveState();
+      });
+    });
+
+    document.querySelectorAll(".gender-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".gender-btn").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        state.gender = button.dataset.gender;
+        generateChecklist(true);
+        saveState();
+        showToast(state.gender === "female" ? "已切换为女性专属清单" : "已切换为男性专属清单");
+      });
+    });
+
+    document.querySelectorAll(".budget-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".budget-btn").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        state.budget = button.dataset.budget;
+        generateChecklist(true);
+        saveState();
+        showToast(state.budget === "budget" ? "已切换为穷游模式" : "已切换为常规模式");
+      });
+    });
+
+    document.querySelectorAll(".manual-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        const flag = button.dataset.flag;
+        const current = effectiveFlags()[flag];
+        state.manual[flag] = !current;
+        renderWeather();
+        generateChecklist(true);
+        saveState();
+      });
+    });
+
+    $("resetManual").addEventListener("click", () => {
+      state.manual = {};
+      renderWeather();
+      generateChecklist(true);
+      saveState();
+    });
+
+    $("refreshBtn").addEventListener("click", async () => {
+      const raw = (cityInput.value || state.query.city || "").trim();
+      const tokens = splitDestinationInput(raw);
+      if (!tokens.length) {
+        showToast("请先输入目的地");
+        return;
+      }
+      if (startInput.value) state.query.start = startInput.value;
+      if (endInput.value) state.query.end = endInput.value;
+      if (!state.query.start || !state.query.end) {
+        showToast("请先选择出发和返回日期");
+        return;
+      }
+      searchBtn.disabled = true;
+      searchBtn.textContent = "正在获取天气";
+      state.weatherLoading = true;
+      renderWeather();
+      try {
+        const dayValues = tokens.length > 1 ? currentPlannerDays(tokens.length) : [];
+        const cities = await resolveDestinations(tokens);
+        if (tokens.length > 1) {
+          cities.forEach((city, index) => {
+            city.days = clampDays(dayValues[index]) || 2;
+          });
+        }
+        await applyCities(cities, state.query.start, state.query.end, { resetManual: false });
+        showToast(state.weather ? "天气已更新" : "天气暂未匹配，可手动补充");
+      } catch (error) {
+        state.weatherLoading = false;
+        renderAll();
+        showToast("天气更新失败，可手动补充");
+        searchBtn.disabled = false;
+        searchBtn.textContent = "生成清单";
+      }
+    });
+
+    categoryGrid.addEventListener("change", event => {
+      const input = event.target.closest('input[data-action="toggle"]');
+      if (!input) return;
+      const row = input.closest(".item-row");
+      const found = findItem(row.dataset.id);
+      if (!found) return;
+      found.item.checked = input.checked;
+      row.classList.toggle("done", input.checked);
+      updateProgress();
+      saveState();
+    });
+
+    categoryGrid.addEventListener("input", event => {
+      const input = event.target.closest('input[data-action="edit"]');
+      if (!input) return;
+      const row = input.closest(".item-row");
+      const found = findItem(row.dataset.id);
+      if (!found) return;
+      found.item.text = input.value;
+      found.item.custom = true;
+      saveState();
+    });
+
+    categoryGrid.addEventListener("click", event => {
+      const button = event.target.closest('button[data-action="delete"]');
+      if (!button) return;
+      const row = button.closest(".item-row");
+      const found = findItem(row.dataset.id);
+      if (!found) return;
+      found.cat.items = found.cat.items.filter(item => item.id !== found.item.id);
+      renderCategories();
+      updateProgress();
+      saveState();
+    });
+
+    categoryGrid.addEventListener("submit", event => {
+      const formElement = event.target.closest(".add-form");
+      if (!formElement) return;
+      event.preventDefault();
+      const input = formElement.querySelector("input");
+      const catId = formElement.dataset.cat;
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat || !input.value.trim()) return;
+      addItem(cat, input.value);
+      renderCategories();
+      updateProgress();
+      saveState();
+    });
+
+    $("copyBtn").addEventListener("click", async () => {
+      const text = buildPlainText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("清单已复制");
+      } catch (error) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+        showToast("清单已复制");
+      }
+    });
+
+    $("printBtn").addEventListener("click", () => window.print());
+
+    $("savePlanBtn").addEventListener("click", saveCurrentPlan);
+    $("modalSaveBtn").addEventListener("click", saveCurrentPlan);
+    $("plansBtn").addEventListener("click", openPlanModal);
+    $("closePlanModal").addEventListener("click", closePlanModal);
+    $("planModal").addEventListener("click", event => {
+      if (event.target === $("planModal")) closePlanModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      if (!$("planModal").hidden) closePlanModal();
+      if (!$("shareModal").hidden) $("shareModal").hidden = true;
+    });
+
+    $("shareBtn").addEventListener("click", shareCurrentPlan);
+    $("closeShareModal").addEventListener("click", () => { $("shareModal").hidden = true; });
+    $("shareModal").addEventListener("click", event => {
+      if (event.target === $("shareModal")) $("shareModal").hidden = true;
+    });
+    $("copyShareLink").addEventListener("click", async () => {
+      const input = $("shareLinkInput");
+      const ok = await copyText(input.value);
+      if (ok) {
+        showToast("分享链接已复制");
+      } else {
+        input.focus();
+        input.select();
+        showToast("请长按链接手动复制");
+      }
+    });
+    $("nativeShareBtn").addEventListener("click", async () => {
+      try {
+        await navigator.share({
+          title: "旅行打包清单",
+          text: `旅行打包清单：${defaultPlanName(state.query)}`,
+          url: $("shareLinkInput").value
+        });
+      } catch (error) {
+        if (error && error.name !== "AbortError") showToast("系统分享不可用，请复制链接");
+      }
+    });
+
+    $("exportCurrentBtn").addEventListener("click", () => exportPlan(state));
+    $("importPlanBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", event => {
+      importPlanFile(event.target.files?.[0]);
+      event.target.value = "";
+    });
+
+    $("planList").addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const id = button.dataset.id;
+      const action = button.dataset.action;
+      if (action === "load") loadPlanById(id);
+      if (action === "export") {
+        const plan = loadPlans().find(item => item.id === id);
+        exportPlan(plan);
+      }
+      if (action === "delete") deletePlanById(id);
+    });
+
+    async function init() {
+      const today = new Date();
+      startInput.value = toDateString(today);
+      endInput.value = toDateString(addDays(today, 2));
+
+      loadState();
+      syncFormFromState();
+      renderAll();
+      await loadSharedFromHash();
+
+      // 旧状态里的清单没有年龄分类时，按当前版本重新生成一次（保留勾选和自定义物品）。
+      if (state.query.city && state.categories.length && !state.categories.some(cat => cat.id === "age")) {
+        generateChecklist(true);
+      }
+
+      // 已有行程但缺天气时（旧状态、分享链接或上次请求失败），自动补拉一次。
+      if (state.query.city && state.query.start && state.query.end && !state.weather && !state.weatherLoading) {
+        $("refreshBtn").click();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
