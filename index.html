@@ -3914,7 +3914,7 @@
         start: String(city.start || ""),
         end: String(city.end || "")
       })).filter(city => city.name);
-      const display = cleanCities.map(city => city.label).join("、");
+      const display = cleanCities.map(city => city.name || city.label).join("、");
       if (display) cityInput.value = display;
       const assigned = assignCityRanges(cleanCities, startVal, endVal);
       const datedCities = assigned.cities;
