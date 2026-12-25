@@ -229,6 +229,13 @@
       background: var(--teal);
     }
 
+    .quantity-hint {
+      margin: 10px 0 0 2px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
     .form-error {
       display: none;
       margin-top: 12px;
@@ -501,6 +508,52 @@
     }
 
     .small-btn:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .small-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .small-btn:disabled:hover { border-color: var(--line); background: #fff; }
+
+    .reuse-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      background: #f4faf7;
+      border: 1px solid #d3e8df;
+      border-radius: 16px;
+    }
+
+    .reuse-bar[hidden] { display: none; }
+
+    .reuse-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 190px;
+    }
+
+    .reuse-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reuse-toggle input { width: 16px; height: 16px; accent-color: var(--teal); }
+
+    .reuse-count { color: var(--muted); font-size: 12px; }
+
+    .reuse-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .reuse-actions .small-btn { min-height: 34px; padding: 0 11px; font-size: 12.5px; border-radius: 12px; }
 
     .progress-track {
       height: 10px;
@@ -828,6 +881,110 @@
     .modal-foot .modal-primary { flex: 1 1 160px; }
     .modal-foot .modal-secondary { flex: 1 1 140px; }
 
+    .common-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 10px;
+    }
+
+    .mini-btn {
+      min-height: 32px;
+      padding: 0 11px;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .mini-btn:hover { border-color: var(--teal); }
+
+    .common-selected {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .common-list {
+      display: grid;
+      gap: 12px;
+      max-height: 42vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .common-group {
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+    }
+
+    .common-group-title {
+      margin-bottom: 8px;
+      color: var(--teal-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .common-items {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 12px;
+    }
+
+    .common-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    .common-option input {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex: 0 0 auto;
+      accent-color: var(--teal);
+    }
+
+    .common-add-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .common-add-form input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      font: inherit;
+      outline: none;
+    }
+
+    .common-add-form input:focus { border-color: var(--teal); }
+
+    .common-add-form button {
+      min-width: 68px;
+      padding: 0 14px;
+      color: #fff;
+      background: var(--teal);
+      border: 1px solid var(--teal);
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
     .share-link {
       width: 100%;
       min-height: 96px;
@@ -857,6 +1014,9 @@
       .packing-head { flex-direction: column; }
       .actions { width: 100%; }
       .actions button { flex: 1; }
+      .reuse-actions { width: 100%; }
+      .reuse-actions .small-btn { flex: 1; }
+      .common-items { grid-template-columns: 1fr; }
     }
 
     .app-footer {
@@ -873,7 +1033,7 @@
       body { background: #fff; }
       .hero { box-shadow: none; background: #fff; color: var(--ink); border: 1px solid #ccc; }
       .hero p, .eyebrow { color: #555; }
-      .hero::after, .tag-hole, .search-card, .actions, .add-form, .delete-btn, .manual-row, .toast { display: none !important; }
+      .hero::after, .tag-hole, .search-card, .actions, .reuse-bar, .add-form, .delete-btn, .manual-row, .toast { display: none !important; }
       .app { width: 100%; margin: 0; }
       .weather-panel, .packing-panel { box-shadow: none; border: 1px solid #ccc; }
       .category-grid { grid-template-columns: 1fr 1fr; }
@@ -944,6 +1104,12 @@
           <button class="scene-btn budget-btn active" type="button" data-budget="normal">常规</button>
           <button class="scene-btn budget-btn" type="button" data-budget="budget">穷游</button>
         </div>
+        <div class="scene-row" role="group" aria-label="衣物换洗">
+          <span class="scene-label">衣物换洗</span>
+          <button class="scene-btn" id="laundryBtn" type="button" aria-pressed="false">能洗衣服</button>
+          <button class="scene-btn" id="rewearBtn" type="button" aria-pressed="false">愿意重复穿</button>
+        </div>
+        <p class="quantity-hint" id="quantityHint">选好目的地和日期后，这里会显示建议携带的衣物数量。</p>
       </form>
     </section>
 
@@ -992,6 +1158,21 @@
       </div>
       <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
+      <div class="reuse-bar no-print" id="reuseBar" hidden>
+        <div class="reuse-info">
+          <label class="reuse-toggle">
+            <input type="checkbox" id="autoCommonToggle" checked>
+            <span>新行程自动带入我的常用清单</span>
+          </label>
+          <span class="reuse-count" id="commonCountText">还没有常用物品</span>
+        </div>
+        <div class="reuse-actions">
+          <button class="small-btn" id="commonManageBtn" type="button">管理常用清单</button>
+          <button class="small-btn" id="applyCommonBtn" type="button">套用到本次</button>
+          <button class="small-btn" id="lastTripBtn" type="button">沿用上次行程</button>
+        </div>
+      </div>
+
       <div class="order-card">
         <h3>按这个顺序装，不容易漏</h3>
         <ol class="order-steps">
@@ -1038,6 +1219,33 @@
   </div>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
 
+  <div class="modal-backdrop" id="commonModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="commonModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="commonModalTitle">我的常用清单</h3>
+          <p class="modal-tip">勾选每次出门都会带的东西，以后新行程会自动带入；本次不需要的，可以在清单里直接删除。</p>
+        </div>
+        <button class="close-btn" id="closeCommonModal" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="common-toolbar">
+        <button class="mini-btn" id="commonSelectAll" type="button">全选</button>
+        <button class="mini-btn" id="commonSelectMine" type="button">只选我加的 / 改的</button>
+        <button class="mini-btn" id="commonSelectNone" type="button">全部取消</button>
+        <span class="common-selected" id="commonSelectedCount">已选 0 项</span>
+      </div>
+      <div class="common-list" id="commonList"></div>
+      <form class="common-add-form" id="commonAddForm" autocomplete="off">
+        <input id="commonAddInput" type="text" placeholder="添加常用物品，如：折叠泡脚袋" aria-label="添加常用物品">
+        <button type="submit">添加</button>
+      </form>
+      <div class="modal-foot">
+        <button class="modal-primary" id="saveCommonBtn" type="button">保存常用清单</button>
+        <button class="modal-secondary" id="closeCommonFooter" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="shareModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
       <div class="modal-head">
@@ -1057,6 +1265,8 @@
 
   <script>
     const STORAGE_KEY = "lazy-travel-packing-v1";
+    const COMMON_KEY = "lazy-travel-packing-common-v1";
+    const LAST_TRIP_KEY = "lazy-travel-packing-last-v1";
 
     const $ = (id) => document.getElementById(id);
     const cityInput = $("cityInput");
@@ -1085,6 +1295,9 @@
         age: "young",
         budget: "normal",
         scene: "leisure",
+        canLaundry: false,
+        rewear: false,
+        dismissedCommon: [],
         weather: null,
         weatherLoading: false,
         manual: {},
@@ -1096,6 +1309,8 @@
     }
 
     let state = defaultState();
+    let commonConfig = { autoApply: true, items: [] };
+    let commonDraft = [];
 
     function uid() {
       return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -1221,6 +1436,390 @@
       }
     }
 
+    function itemBaseKey(text) {
+      return String(text || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/[×xX*]\s*\d+\s*$/, "");
+    }
+
+    function loadCommonConfig() {
+      commonConfig = { autoApply: true, items: [] };
+      try {
+        const raw = localStorage.getItem(COMMON_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (!parsed || !Array.isArray(parsed.items)) return;
+        const seen = new Set();
+        commonConfig.autoApply = parsed.autoApply !== false;
+        commonConfig.items = parsed.items
+          .filter(entry => entry && String(entry.text || "").trim())
+          .map(entry => ({
+            text: String(entry.text).trim(),
+            categoryId: String(entry.categoryId || "misc"),
+            categoryName: String(entry.categoryName || "")
+          }))
+          .filter(entry => {
+            const key = itemBaseKey(entry.text);
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+      } catch (error) {
+        commonConfig = { autoApply: true, items: [] };
+      }
+    }
+
+    function saveCommonConfig() {
+      try {
+        localStorage.setItem(COMMON_KEY, JSON.stringify(commonConfig));
+      } catch (error) {
+        showToast("本机存储空间不足，常用清单可能未保存");
+      }
+    }
+
+    function loadLastTrip() {
+      try {
+        const raw = localStorage.getItem(LAST_TRIP_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && Array.isArray(parsed.categories) ? parsed : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function rememberLastTrip() {
+      if (!state.query || !state.query.city || !state.categories || !state.categories.length) return;
+      const snapshot = {
+        savedAt: new Date().toISOString(),
+        city: state.query.city || "",
+        start: state.query.start || "",
+        end: state.query.end || "",
+        categories: state.categories
+          .filter(cat => cat.id !== "final")
+          .map(cat => ({
+            id: cat.id,
+            name: cat.name,
+            items: (cat.items || [])
+              .map(item => String(item.text || "").trim())
+              .filter(Boolean)
+          }))
+          .filter(cat => cat.items.length)
+      };
+      if (!snapshot.categories.length) return;
+      try {
+        localStorage.setItem(LAST_TRIP_KEY, JSON.stringify(snapshot));
+      } catch (error) {
+        // 上次行程只是复用辅助，存不下时不影响当前清单。
+      }
+    }
+
+    function collectExistingItemKeys(categories) {
+      const existing = { exact: new Set(), baseKeys: new Set(), groups: new Set() };
+      (categories || []).forEach(cat => {
+        (cat.items || []).forEach(item => registerExistingItemText(existing, item.text));
+      });
+      return existing;
+    }
+
+    function registerExistingItemText(existing, text) {
+      const raw = String(text || "").trim();
+      if (!raw) return;
+      const key = itemBaseKey(raw);
+      existing.exact.add(raw);
+      existing.baseKeys.add(key);
+      const group = inferItemGroup(raw);
+      if (group) existing.groups.add(group);
+    }
+
+    function isDuplicateItemText(text, existing) {
+      const raw = String(text || "").trim();
+      if (!raw) return true;
+      if (existing.exact.has(raw) || existing.baseKeys.has(itemBaseKey(raw))) return true;
+      const group = inferItemGroup(raw);
+      return Boolean(group && existing.groups.has(group));
+    }
+
+    function applyCommonEntries(categories, entries, options = {}) {
+      const existing = collectExistingItemKeys(categories);
+      const oldCheckedByKey = options.oldCheckedByKey || new Map();
+      const skipKeys = options.skipKeys || new Set();
+      const added = [];
+
+      (entries || []).forEach(entry => {
+        const text = String(entry.text || "").trim();
+        if (!text) return;
+        const key = itemBaseKey(text);
+        if (skipKeys.has(key) || isDuplicateItemText(text, existing)) return;
+        let target = categories.find(cat => cat.id === entry.categoryId && cat.id !== "final")
+          || categories.find(cat => cat.id === "misc")
+          || categories.find(cat => cat.id !== "final");
+        if (!target) return;
+        const item = {
+          id: stableId(target.id + "|" + text),
+          text,
+          checked: Boolean(oldCheckedByKey.get(key)),
+          custom: false,
+          common: true
+        };
+        target.items.push(item);
+        registerExistingItemText(existing, text);
+        added.push(text);
+      });
+      return added;
+    }
+
+    function updateReuseBar() {
+      const bar = $("reuseBar");
+      if (!bar) return;
+      const hasTrip = Boolean(state.query.city && state.categories.length);
+      bar.hidden = !hasTrip;
+      if (!hasTrip) return;
+      $("autoCommonToggle").checked = Boolean(commonConfig.autoApply);
+      const count = commonConfig.items.length;
+      $("commonCountText").textContent = count
+        ? `已记 ${count} 项常用 · 新行程会自动带入`
+        : "还没有常用物品，可把每次都带的东西记下来";
+      $("applyCommonBtn").disabled = !count;
+      const last = loadLastTrip();
+      $("lastTripBtn").disabled = !last;
+      $("lastTripBtn").title = last ? `上次：${last.city || "上一次行程"}` : "开始下一个行程后，可沿用上一次的清单";
+    }
+
+    function buildCommonCandidates() {
+      const list = [];
+      const seen = new Set();
+      const commonKeys = new Set(commonConfig.items.map(entry => itemBaseKey(entry.text)));
+      const dynamicCount = /^(?:内衣裤|袜子|上衣|下装|文胸或内衣)\s*[×xX*]\s*\d+$/;
+
+      (state.categories || []).forEach(cat => {
+        if (cat.id === "final") return;
+        (cat.items || []).forEach(item => {
+          const text = String(item.text || "").trim();
+          if (!text || dynamicCount.test(text)) return;
+          const key = itemBaseKey(text);
+          if (seen.has(key)) return;
+          seen.add(key);
+          list.push({
+            text,
+            categoryId: cat.id,
+            categoryName: cat.name,
+            checked: commonKeys.has(key),
+            custom: Boolean(item.custom),
+            savedOnly: false
+          });
+        });
+      });
+
+      commonConfig.items.forEach(entry => {
+        const text = String(entry.text || "").trim();
+        if (!text) return;
+        const key = itemBaseKey(text);
+        if (seen.has(key)) return;
+        seen.add(key);
+        const cat = (state.categories || []).find(c => c.id === entry.categoryId);
+        list.push({
+          text,
+          categoryId: entry.categoryId || "misc",
+          categoryName: entry.categoryName || (cat ? cat.name : "已保存的常用"),
+          checked: true,
+          custom: false,
+          savedOnly: true
+        });
+      });
+      return list;
+    }
+
+    function updateCommonSelectedCount() {
+      const count = commonDraft.filter(item => item.checked).length;
+      const el = $("commonSelectedCount");
+      if (el) el.textContent = `已选 ${count} 项`;
+    }
+
+    function renderCommonModalList() {
+      const listEl = $("commonList");
+      if (!listEl) return;
+      if (!commonDraft.length) {
+        listEl.innerHTML = `<div class="plan-empty">当前清单里还没有可保存的物品，可以在下面手动添加。</div>`;
+        updateCommonSelectedCount();
+        return;
+      }
+      const groups = [];
+      commonDraft.forEach((item, index) => {
+        const name = item.categoryName || "其他";
+        let group = groups.find(g => g.name === name);
+        if (!group) {
+          group = { name, items: [] };
+          groups.push(group);
+        }
+        group.items.push({ ...item, index });
+      });
+      listEl.innerHTML = groups.map(group => `
+        <div class="common-group">
+          <div class="common-group-title">${escapeHtml(group.name)}</div>
+          <div class="common-items">
+            ${group.items.map(item => `
+              <label class="common-option">
+                <input type="checkbox" data-common-index="${item.index}" ${item.checked ? "checked" : ""}>
+                <span>${escapeHtml(item.text)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+      updateCommonSelectedCount();
+    }
+
+    function openCommonModal() {
+      if (!state.categories.length) {
+        showToast("先生成一份清单，再挑常用物品");
+        return;
+      }
+      commonDraft = buildCommonCandidates();
+      renderCommonModalList();
+      $("commonModal").hidden = false;
+    }
+
+    function closeCommonModal() {
+      $("commonModal").hidden = true;
+    }
+
+    function saveCommonFromDraft() {
+      const seen = new Set();
+      const items = [];
+      commonDraft.forEach(item => {
+        if (!item.checked) return;
+        const text = String(item.text || "").trim();
+        if (!text) return;
+        const key = itemBaseKey(text);
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        const cat = (state.categories || []).find(c => c.id === item.categoryId);
+        items.push({
+          text,
+          categoryId: item.categoryId || "misc",
+          categoryName: cat ? cat.name : (item.categoryName || "")
+        });
+      });
+      commonConfig.items = items;
+      saveCommonConfig();
+      closeCommonModal();
+      updateReuseBar();
+      showToast(items.length ? `已保存 ${items.length} 项常用物品，新行程会自动带入` : "已清空常用清单");
+    }
+
+    function applyLastTripToCurrent() {
+      const last = loadLastTrip();
+      if (!last) {
+        showToast("还没有上一次行程，先完整生成一份清单");
+        return;
+      }
+      if (!state.query.city || !state.categories.length) {
+        showToast("请先生成当前行程的清单");
+        return;
+      }
+      const existing = collectExistingItemKeys(state.categories);
+      const skipLastTripCategories = new Set(["final", "age", "gender", "budget"]);
+      const ageDocPattern = /^(?:学生证或驾照|驾照或工作证|老年证或驾照)（按需）$/;
+      let added = 0;
+
+      last.categories.forEach(catSnap => {
+        if (!catSnap || skipLastTripCategories.has(catSnap.id)) return;
+        (catSnap.items || []).forEach(textValue => {
+          const text = String(textValue || "").trim();
+          if (!text || ageDocPattern.test(text) || isDuplicateItemText(text, existing)) return;
+          let target = state.categories.find(cat => cat.id === catSnap.id && cat.id !== "final")
+            || state.categories.find(cat => cat.id === "misc")
+            || state.categories.find(cat => cat.id !== "final");
+          if (!target) return;
+          target.items.push({
+            id: stableId(target.id + "|" + text),
+            text,
+            checked: false,
+            custom: true
+          });
+          registerExistingItemText(existing, text);
+          added += 1;
+        });
+      });
+
+      if (!added) {
+        showToast("上次行程里的物品这次都已经有了");
+        return;
+      }
+      renderCategories();
+      updateProgress();
+      saveState();
+      showToast(`已沿用上次行程的 ${added} 项物品，不需要可单独删除`);
+    }
+
+    function computeClothingCounts(daysCount, isBudget, canLaundry, rewear) {
+      const n = Math.max(1, daysCount);
+      let topCount = isBudget ? Math.ceil(n / 3) + 1 : Math.min(5, Math.ceil(n / 2) + 1);
+      let bottomCount = isBudget ? Math.max(1, Math.ceil(n / 3)) : Math.min(4, Math.ceil(n / 2));
+      let underwearCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
+      let sockCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
+      let braCount = isBudget ? Math.max(1, Math.min(n, 3)) : Math.max(1, Math.min(4, Math.ceil(n / 2)));
+
+      if (canLaundry) {
+        const washCycle = Math.max(2, Math.ceil(n / 3) + 1);
+        underwearCount = Math.min(underwearCount, Math.max(1, Math.min(n, washCycle)));
+        sockCount = Math.min(sockCount, Math.max(1, Math.min(n, washCycle)));
+        braCount = Math.min(braCount, Math.max(1, Math.min(n, washCycle)));
+        topCount = Math.min(topCount, Math.max(n >= 2 ? 2 : 1, Math.ceil(n / 3) + 1));
+        bottomCount = Math.min(bottomCount, Math.max(n >= 2 ? 2 : 1, Math.ceil(n / 4)));
+      }
+
+      if (rewear) {
+        topCount = Math.max(n >= 2 ? 2 : 1, topCount - 1);
+        bottomCount = Math.max(1, bottomCount - 1);
+      }
+
+      return { topCount, bottomCount, underwearCount, sockCount, braCount };
+    }
+
+    function currentTripDaysCount() {
+      const tokens = splitDestinationInput(cityInput.value || "");
+      if (!tokens.length) return 0;
+      if (tokens.length > 1) {
+        return currentPlannerDays(tokens.length).reduce((sum, day) => sum + day, 0);
+      }
+      const start = startInput.value || state.query.start || "";
+      const end = endInput.value || state.query.end || "";
+      if (!start || !end || end < start) return 0;
+      try {
+        return getDateRange(start, end).length;
+      } catch (error) {
+        return 0;
+      }
+    }
+
+    function renderClothingHint() {
+      const el = $("quantityHint");
+      if (!el) return;
+      const formDays = currentTripDaysCount();
+      const tripDays = state.query.start && state.query.end
+        ? getDateRange(state.query.start, state.query.end).length
+        : 0;
+      const countDays = formDays || tripDays;
+      if (!countDays) {
+        el.textContent = "选好目的地和日期后，这里会显示建议携带的衣物数量。";
+        return;
+      }
+      const counts = computeClothingCounts(
+        countDays,
+        state.budget === "budget",
+        Boolean(state.canLaundry),
+        Boolean(state.rewear)
+      );
+      const tags = [];
+      if (state.canLaundry) tags.push("可洗衣");
+      if (state.rewear) tags.push("愿重复穿");
+      const tagText = tags.length ? ` · ${tags.join(" + ")}` : "";
+      const braText = state.gender === "female" ? `、文胸 ×${counts.braCount}` : "";
+      el.textContent = `按 ${countDays} 天${tagText} 计算：内衣裤 ×${counts.underwearCount}、袜子 ×${counts.sockCount}、上衣 ×${counts.topCount}、下装 ×${counts.bottomCount}${braText}`;
+    }
+
     function orderCategories(categories) {
       if (!Array.isArray(categories)) return [];
       const index = categories.findIndex(cat => cat && cat.id === "final");
@@ -1242,6 +1841,11 @@
         if (!["young", "middle", "senior"].includes(state.age)) state.age = "young";
         if (!["normal", "budget"].includes(state.budget)) state.budget = "normal";
         if (!["leisure", "business", "beach", "outdoor", "family"].includes(state.scene)) state.scene = "leisure";
+        state.canLaundry = Boolean(state.canLaundry);
+        state.rewear = Boolean(state.rewear);
+        state.dismissedCommon = Array.isArray(state.dismissedCommon)
+          ? state.dismissedCommon.map(value => String(value || "")).filter(Boolean)
+          : [];
         if (state.query && !Array.isArray(state.query.cities) && state.query.city) {
           state.query.cities = [{
             name: state.query.city,
@@ -1299,7 +1903,8 @@
               id: String(item.id || uid()),
               text: String(item.text).trim(),
               checked: Boolean(item.checked),
-              custom: Boolean(item.custom)
+              custom: Boolean(item.custom),
+              common: Boolean(item.common)
             }))
         };
       }).filter(cat => cat.items.length || cat.name);
@@ -1355,6 +1960,11 @@
         age: validAges.includes(data.age) ? data.age : "young",
         budget: validBudgets.includes(data.budget) ? data.budget : "normal",
         scene: validScenes.includes(data.scene) ? data.scene : "leisure",
+        canLaundry: Boolean(data.canLaundry),
+        rewear: Boolean(data.rewear),
+        dismissedCommon: Array.isArray(data.dismissedCommon)
+          ? data.dismissedCommon.map(value => String(value || "")).filter(Boolean)
+          : [],
         weather: data.weather && typeof data.weather === "object" ? data.weather : null,
         weatherLoading: false,
         manual: data.manual && typeof data.manual === "object" ? data.manual : {},
@@ -1589,12 +2199,14 @@
         ag: state.age,
         b: state.budget,
         sc: state.scene,
+        ln: state.canLaundry ? 1 : 0,
+        rw: state.rewear ? 1 : 0,
         m: state.manual || {},
         w: state.weather || null,
         ca: state.categories.map(cat => ({
           i: cat.id,
           n: cat.name,
-          t: cat.items.map(item => [item.text, item.checked ? 1 : 0, item.custom ? 1 : 0])
+          t: cat.items.map(item => [item.text, item.checked ? 1 : 0, item.custom ? 1 : 0, item.common ? 1 : 0])
         }))
       };
     }
@@ -1648,7 +2260,8 @@
                 id: stableId(id + "|" + text),
                 text,
                 checked: Boolean(row[1]),
-                custom: Boolean(row[2])
+                custom: Boolean(row[2]),
+                common: Boolean(row[3])
               };
             })
         };
@@ -1660,6 +2273,9 @@
         age: ["young", "middle", "senior"].includes(payload.ag) ? payload.ag : "young",
         budget: payload.b === "budget" ? "budget" : "normal",
         scene: ["leisure", "business", "beach", "outdoor", "family"].includes(payload.sc) ? payload.sc : "leisure",
+        canLaundry: Boolean(payload.ln),
+        rewear: Boolean(payload.rw),
+        dismissedCommon: [],
         manual: payload.m && typeof payload.m === "object" ? payload.m : {},
         weather: payload.w && typeof payload.w === "object" ? payload.w : null,
         categories
@@ -1797,6 +2413,7 @@
         endInput.readOnly = false;
         endInput.removeAttribute("readonly");
         if (endLabel) endLabel.textContent = "返回日期";
+        renderClothingHint();
         return;
       }
 
@@ -1861,6 +2478,7 @@
       if (startVal && total > 0) {
         endInput.value = toDateString(addDays(parseDate(startVal), total - 1));
       }
+      renderClothingHint();
     }
 
     function syncFormFromState() {
@@ -1877,21 +2495,21 @@
       document.querySelectorAll(".age-btn").forEach(button => {
         button.classList.toggle("active", button.dataset.age === state.age);
       });
-      document.querySelectorAll(".age-btn").forEach(button => {
-      button.addEventListener("click", () => {
-        document.querySelectorAll(".age-btn").forEach(b => b.classList.remove("active"));
-        button.classList.add("active");
-        state.age = button.dataset.age;
-        generateChecklist(true);
-        saveState();
-        const label = state.age === "senior" ? "老年" : (state.age === "middle" ? "中年" : "青年");
-        showToast(`已切换为${label}专属清单`);
-      });
-    });
-
-    document.querySelectorAll(".budget-btn").forEach(button => {
+      document.querySelectorAll(".budget-btn").forEach(button => {
         button.classList.toggle("active", button.dataset.budget === state.budget);
       });
+      const laundryBtn = $("laundryBtn");
+      if (laundryBtn) {
+        laundryBtn.classList.toggle("active", Boolean(state.canLaundry));
+        laundryBtn.setAttribute("aria-pressed", state.canLaundry ? "true" : "false");
+      }
+      const rewearBtn = $("rewearBtn");
+      if (rewearBtn) {
+        rewearBtn.classList.toggle("active", Boolean(state.rewear));
+        rewearBtn.setAttribute("aria-pressed", state.rewear ? "true" : "false");
+      }
+      renderClothingHint();
+      updateReuseBar();
     }
 
     async function fetchJson(url) {
@@ -2746,13 +3364,15 @@
     ];
 
     function inferItemGroup(text) {
+      const raw = String(text || "").trim();
+      const stripped = raw.replace(/[（(][^）)]*[）)]/g, "").trim();
       for (const [pattern, group] of ITEM_GROUP_RULES) {
-        if (pattern.test(text)) return group;
+        if (pattern.test(raw) || (stripped && pattern.test(stripped))) return group;
       }
       return null;
     }
 
-    function buildChecklist(daysCount, flags, scene, gender = "male", budget = "normal", city = "", age = "young") {
+    function buildChecklist(daysCount, flags, scene, gender = "male", budget = "normal", city = "", age = "young", canLaundry = false, rewear = false) {
       const genderLabel = gender === "female" ? "女性专属用品" : "男性专属用品";
       const ageKey = ["young", "middle", "senior"].includes(age) ? age : "young";
       const ageLabel = ageKey === "senior" ? "老年专属用品" : (ageKey === "middle" ? "中年专属用品" : "青年专属用品");
@@ -2790,10 +3410,8 @@
       };
 
       const n = Math.max(1, daysCount);
-      const topCount = isBudget ? Math.ceil(n / 3) + 1 : Math.min(5, Math.ceil(n / 2) + 1);
-      const bottomCount = isBudget ? Math.max(1, Math.ceil(n / 3)) : Math.min(4, Math.ceil(n / 2));
-      const underwearCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
-      const sockCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
+      const clothesCounts = computeClothingCounts(n, isBudget, Boolean(canLaundry), Boolean(rewear));
+      const { topCount, bottomCount, underwearCount, sockCount, braCount } = clothesCounts;
 
       [
         "证件、手机、充电器、钥匙已放随身包",
@@ -2860,7 +3478,7 @@
 
       if (gender === "female") {
         [
-          `文胸或内衣 ×${isBudget ? Math.max(1, Math.min(n, 3)) : Math.max(1, Math.min(4, Math.ceil(n / 2)))}`,
+          `文胸或内衣 ×${braCount}`,
           "安全裤、打底裤、卫生巾等经期用品",
           "卸妆、化妆品、发圈梳子（按需）"
         ].forEach(text => add(byId.gender, text));
@@ -2937,9 +3555,15 @@
     }
 
     function generateChecklist(preserveChecked = true, resetChecked = false) {
+      if (!state.query || !state.query.city || !state.query.start || !state.query.end) {
+        renderClothingHint();
+        updateReuseBar();
+        return;
+      }
       const daysCount = Math.max(1, getDateRange(state.query.start, state.query.end).length);
       const oldItems = new Map();
       const oldCustomByCategory = new Map();
+      const oldCommonChecked = new Map();
 
       if (preserveChecked) {
         state.categories.forEach(cat => {
@@ -2947,17 +3571,29 @@
           cat.items.forEach(item => {
             oldItems.set(item.id, item);
             if (item.custom) oldCustomByCategory.get(cat.id).push(item);
+            if (item.common) oldCommonChecked.set(itemBaseKey(item.text), Boolean(item.checked));
           });
         });
       }
 
-      const categories = buildChecklist(daysCount, effectiveFlags(), state.scene, state.gender, state.budget, state.query.city, state.age);
+      const categories = buildChecklist(
+        daysCount,
+        effectiveFlags(),
+        state.scene,
+        state.gender,
+        state.budget,
+        state.query.city,
+        state.age,
+        Boolean(state.canLaundry),
+        Boolean(state.rewear)
+      );
 
       categories.forEach(cat => {
         cat.items.forEach(item => {
           const old = oldItems.get(item.id);
           if (old) {
             item.custom = old.custom;
+            item.common = old.common;
             item.checked = preserveChecked && !resetChecked ? old.checked : false;
           }
         });
@@ -2971,11 +3607,21 @@
         }
       });
 
+      if (commonConfig.autoApply && commonConfig.items.length) {
+        const dismissed = new Set((state.dismissedCommon || []).map(itemBaseKey));
+        applyCommonEntries(categories, commonConfig.items, {
+          skipKeys: dismissed,
+          oldCheckedByKey: preserveChecked && !resetChecked ? oldCommonChecked : new Map()
+        });
+      }
+
       state.categories = categories;
       state.generatedAt = new Date().toISOString();
       saveState();
       renderCategories();
       updateProgress();
+      renderClothingHint();
+      updateReuseBar();
     }
 
     function renderCityWeather() {
@@ -3156,9 +3802,12 @@
         renderCategories();
         updateProgress();
       }
+      renderClothingHint();
+      updateReuseBar();
     }
 
     function startTrip(tokens, start, end, dayValues = []) {
+      rememberLastTrip();
       const provisional = tokens.map((token, index) => ({
         name: token,
         admin1: "",
@@ -3181,9 +3830,10 @@
       state.weather = null;
       state.weatherLoading = true;
       state.manual = {};
+      state.dismissedCommon = [];
       state.planId = null;
       state.planName = "";
-      generateChecklist(true, true);
+      generateChecklist(false, true);
       renderAll();
       saveState();
     }
@@ -3322,6 +3972,8 @@
       const ageText = state.age === "senior" ? "老年" : (state.age === "middle" ? "中年" : "青年");
       const budgetText = state.budget === "budget" ? "·穷游" : "";
       lines.push(`旅行打包清单（${ageText}·${genderText}${budgetText}）：${state.query.city} ${state.query.start} 至 ${state.query.end}`);
+      const washPrefs = [state.canLaundry ? "能洗衣服" : "", state.rewear ? "愿意重复穿" : ""].filter(Boolean);
+      if (washPrefs.length) lines.push(`衣物换洗：${washPrefs.join("、")}`);
       if ((state.query.cities || []).length > 1) {
         lines.push(`行程：${state.query.cities.map(c => `${c.name} ${c.days} 天（${shortDate(c.start)}–${shortDate(c.end)}）`).join(" → ")}`);
       }
@@ -3348,6 +4000,10 @@
 
     startInput.addEventListener("change", () => {
       renderDayPlanner();
+    });
+
+    endInput.addEventListener("change", () => {
+      renderClothingHint();
     });
 
     dayRows.addEventListener("click", event => {
@@ -3392,6 +4048,35 @@
         saveState();
         showToast(state.gender === "female" ? "已切换为女性专属清单" : "已切换为男性专属清单");
       });
+    });
+
+    document.querySelectorAll(".age-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".age-btn").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        state.age = button.dataset.age;
+        generateChecklist(true);
+        saveState();
+        const label = state.age === "senior" ? "老年" : (state.age === "middle" ? "中年" : "青年");
+        showToast(`已切换为${label}专属清单`);
+      });
+    });
+
+    function toggleLaundryOption(key, button, onMessage, offMessage) {
+      state[key] = !state[key];
+      button.classList.toggle("active", state[key]);
+      button.setAttribute("aria-pressed", state[key] ? "true" : "false");
+      generateChecklist(true);
+      saveState();
+      showToast(state[key] ? onMessage : offMessage);
+    }
+
+    $("laundryBtn").addEventListener("click", () => {
+      toggleLaundryOption("canLaundry", $("laundryBtn"), "已按能洗衣服减少衣物数量", "已按全程不洗衣计算衣物");
+    });
+
+    $("rewearBtn").addEventListener("click", () => {
+      toggleLaundryOption("rewear", $("rewearBtn"), "已按愿意重复穿减少上衣、下装", "已按不重复穿计算上衣、下装");
     });
 
     document.querySelectorAll(".budget-btn").forEach(button => {
@@ -3479,6 +4164,7 @@
       if (!found) return;
       found.item.text = input.value;
       found.item.custom = true;
+      found.item.common = false;
       saveState();
     });
 
@@ -3488,10 +4174,16 @@
       const row = button.closest(".item-row");
       const found = findItem(row.dataset.id);
       if (!found) return;
+      const wasCommon = Boolean(found.item.common);
+      if (wasCommon) {
+        const key = itemBaseKey(found.item.text);
+        if (key && !state.dismissedCommon.includes(key)) state.dismissedCommon.push(key);
+      }
       found.cat.items = found.cat.items.filter(item => item.id !== found.item.id);
       renderCategories();
       updateProgress();
       saveState();
+      if (wasCommon) showToast("已从本次删除，之后新行程仍会自动带入");
     });
 
     categoryGrid.addEventListener("submit", event => {
@@ -3503,6 +4195,11 @@
       const cat = state.categories.find(c => c.id === catId);
       if (!cat || !input.value.trim()) return;
       addItem(cat, input.value);
+      const added = cat.items[cat.items.length - 1];
+      if (added) {
+        added.custom = true;
+        added.common = false;
+      }
       renderCategories();
       updateProgress();
       saveState();
@@ -3526,6 +4223,106 @@
 
     $("printBtn").addEventListener("click", () => window.print());
 
+    $("autoCommonToggle").addEventListener("change", () => {
+      commonConfig.autoApply = $("autoCommonToggle").checked;
+      saveCommonConfig();
+      updateReuseBar();
+      if (!commonConfig.autoApply) {
+        showToast("已关闭新行程自动带入");
+        return;
+      }
+      if (!state.categories.length) {
+        showToast("已开启：新行程会自动带入常用清单");
+        return;
+      }
+      const dismissed = new Set((state.dismissedCommon || []).map(itemBaseKey));
+      const added = applyCommonEntries(state.categories, commonConfig.items, { skipKeys: dismissed });
+      if (added.length) {
+        renderCategories();
+        updateProgress();
+        saveState();
+        showToast(`已自动带入 ${added.length} 项常用物品`);
+      } else {
+        showToast("已开启：新行程会自动带入常用清单");
+      }
+    });
+
+    $("commonManageBtn").addEventListener("click", openCommonModal);
+    $("closeCommonModal").addEventListener("click", closeCommonModal);
+    $("closeCommonFooter").addEventListener("click", closeCommonModal);
+    $("commonModal").addEventListener("click", event => {
+      if (event.target === $("commonModal")) closeCommonModal();
+    });
+    $("saveCommonBtn").addEventListener("click", saveCommonFromDraft);
+
+    $("commonSelectAll").addEventListener("click", () => {
+      commonDraft.forEach(item => { item.checked = true; });
+      renderCommonModalList();
+    });
+    $("commonSelectMine").addEventListener("click", () => {
+      commonDraft.forEach(item => { item.checked = Boolean(item.custom || item.savedOnly); });
+      renderCommonModalList();
+    });
+    $("commonSelectNone").addEventListener("click", () => {
+      commonDraft.forEach(item => { item.checked = false; });
+      renderCommonModalList();
+    });
+    $("commonList").addEventListener("change", event => {
+      const checkbox = event.target.closest("input[data-common-index]");
+      if (!checkbox) return;
+      const index = Number(checkbox.dataset.commonIndex);
+      if (!Number.isInteger(index) || !commonDraft[index]) return;
+      commonDraft[index].checked = checkbox.checked;
+      updateCommonSelectedCount();
+    });
+    $("commonAddForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const input = $("commonAddInput");
+      const text = input.value.trim();
+      if (!text) return;
+      if (commonDraft.some(item => itemBaseKey(item.text) === itemBaseKey(text))) {
+        showToast("这个物品已经在列表里了");
+        return;
+      }
+      commonDraft.push({
+        text,
+        categoryId: "misc",
+        categoryName: "杂物与行李",
+        checked: true,
+        custom: true,
+        savedOnly: true
+      });
+      input.value = "";
+      renderCommonModalList();
+      requestAnimationFrame(() => {
+        const listEl = $("commonList");
+        if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      });
+    });
+
+    $("applyCommonBtn").addEventListener("click", () => {
+      if (!commonConfig.items.length) {
+        showToast("还没有常用物品，点「管理常用清单」设置");
+        return;
+      }
+      if (!state.categories.length) {
+        showToast("请先生成当前行程的清单");
+        return;
+      }
+      state.dismissedCommon = [];
+      const added = applyCommonEntries(state.categories, commonConfig.items);
+      if (!added.length) {
+        showToast("常用物品本次都已经有了");
+        return;
+      }
+      renderCategories();
+      updateProgress();
+      saveState();
+      showToast(`已套用 ${added.length} 项常用物品，不需要可单独删除`);
+    });
+
+    $("lastTripBtn").addEventListener("click", applyLastTripToCurrent);
+
     $("savePlanBtn").addEventListener("click", saveCurrentPlan);
     $("modalSaveBtn").addEventListener("click", saveCurrentPlan);
     $("plansBtn").addEventListener("click", openPlanModal);
@@ -3537,6 +4334,7 @@
       if (event.key !== "Escape") return;
       if (!$("planModal").hidden) closePlanModal();
       if (!$("shareModal").hidden) $("shareModal").hidden = true;
+      if (!$("commonModal").hidden) closeCommonModal();
     });
 
     $("shareBtn").addEventListener("click", shareCurrentPlan);
@@ -3592,6 +4390,7 @@
       startInput.value = toDateString(today);
       endInput.value = toDateString(addDays(today, 2));
 
+      loadCommonConfig();
       loadState();
       syncFormFromState();
       renderAll();
