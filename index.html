@@ -162,6 +162,37 @@
       box-shadow: 0 0 0 4px rgba(14, 107, 99, .12);
     }
 
+    .city-input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .city-input-row input { flex: 1; min-width: 0; }
+
+    .city-search-btn {
+      flex: 0 0 auto;
+      min-height: 46px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: #fff;
+      background: var(--teal);
+      border: 0;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(14, 107, 99, .18);
+      cursor: pointer;
+    }
+
+    .city-search-btn:hover { background: #0b5f57; }
+    .city-search-btn:disabled { opacity: .65; cursor: wait; }
+    .city-search-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+
     .primary-btn, .ghost-btn, .small-btn {
       border: 0;
       border-radius: 14px;
@@ -326,19 +357,58 @@
     .day-rows { display: flex; flex-direction: column; gap: 8px; }
 
     .day-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
+      display: grid;
+      gap: 8px;
+      padding: 10px 12px;
       background: #fff;
       border: 1px solid var(--line);
       border-radius: 12px;
     }
 
-    .day-city { min-width: 0; }
+    .day-row-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .day-city { min-width: 0; flex: 1; }
     .day-city strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
     .day-city em { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-style: normal; }
+
+    .day-tools {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+
+    .day-tool-btn {
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .day-tool-btn:hover { border-color: var(--teal); }
+    .day-tool-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .day-tool-btn:disabled:hover { border-color: transparent; }
+    .day-tool-btn.remove { width: 30px; padding: 0; font-size: 18px; font-weight: 500; color: var(--danger); background: #fdecea; border-color: #f3c9c1; }
+
+    .day-row-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .day-days-label { color: var(--muted); font-size: 12px; font-weight: 700; }
 
     .day-stepper {
       display: flex;
@@ -1005,10 +1075,33 @@
       .category-grid { grid-template-columns: 1fr; }
       .order-steps { grid-template-columns: 1fr 1fr; }
       .packing-head { flex-direction: column; }
-      .actions { width: 100%; }
-      .actions button { flex: 1; }
-      .reuse-actions { width: 100%; }
-      .reuse-actions .small-btn { flex: 1; }
+      .actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .actions button {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        padding: 0 8px;
+        font-size: 13.5px;
+        white-space: nowrap;
+      }
+      .reuse-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .reuse-actions .small-btn {
+        width: 100%;
+        min-width: 0;
+        padding: 0 8px;
+        white-space: nowrap;
+      }
+      .reuse-actions .small-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
       .common-items { grid-template-columns: 1fr; }
     }
 
@@ -1050,7 +1143,13 @@
         <div class="form-grid">
           <div class="field">
             <label for="cityInput">目的地（可填多个城市）</label>
-            <input id="cityInput" type="text" placeholder="如：厦门、杭州、成都（用顿号、逗号或空格隔开）" required>
+            <div class="city-input-row">
+              <input id="cityInput" type="text" placeholder="如：厦门、杭州、成都（用顿号、逗号或空格隔开）" required>
+              <button class="city-search-btn" id="citySearchBtn" type="button" aria-label="搜索目的地">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+                <span>搜索</span>
+              </button>
+            </div>
             <p class="input-hint">一次去多个城市？全部填上，会自动合并天气并取各地必带物品的并集。</p>
           </div>
           <div class="field">
@@ -1268,6 +1367,7 @@
     const formError = $("formError");
     const candidateWrap = $("candidateWrap");
     const searchBtn = $("searchBtn");
+    const citySearchBtn = $("citySearchBtn");
     const weatherPanel = $("weatherPanel");
     const packingPanel = $("packingPanel");
     const emptyState = $("emptyState");
@@ -1411,6 +1511,12 @@
       toast.classList.add("show");
       clearTimeout(showToast.timer);
       showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function setSearchBusy(busy, label = "") {
+      searchBtn.disabled = busy;
+      searchBtn.textContent = busy ? (label || "正在搜索") : "生成清单";
+      if (citySearchBtn) citySearchBtn.disabled = busy;
     }
 
     function saveState() {
@@ -2319,7 +2425,13 @@
     }
 
     function renderDayPlanner(options = {}) {
-      const tokens = splitDestinationInput(cityInput.value);
+      const rawCityValue = cityInput.value.trim();
+      const stateMatchesInput = Array.isArray(state.query.cities)
+        && state.query.cities.length > 0
+        && rawCityValue === String(state.query.city || "").trim();
+      const tokens = stateMatchesInput
+        ? state.query.cities.map((city, index) => city.name || city.label || `目的地${index + 1}`)
+        : splitDestinationInput(cityInput.value);
       const multi = tokens.length > 1;
 
       if (!multi) {
@@ -2331,9 +2443,7 @@
         return;
       }
 
-      const sameAsState = Array.isArray(state.query.cities)
-        && state.query.cities.length === tokens.length
-        && cityInput.value.trim() === String(state.query.city || "").trim();
+      const sameAsState = stateMatchesInput;
       const stateDays = sameAsState ? state.query.cities.map(city => clampDays(city.days)).filter(Boolean) : [];
       const domDays = readPlannerDays();
 
@@ -2358,6 +2468,7 @@
 
       dayRows.innerHTML = tokens.map((token, index) => {
         const count = days[index];
+        const displayName = names[index] || token;
         total += count;
         let rangeText = "出发日期待选";
         if (cursor) {
@@ -2366,24 +2477,36 @@
           rangeText = `${shortDate(rangeStart)}–${shortDate(rangeEnd)} · ${count} 天`;
           cursor = addDays(cursor, count);
         }
+        const isFirst = index === 0;
+        const isLast = index === tokens.length - 1;
         return `
-          <div class="day-row">
-            <span class="day-city">
-              <strong>${escapeHtml(names[index] || token)}</strong>
-              <em>${rangeText}</em>
-            </span>
-            <div class="day-stepper">
-              <button type="button" data-day-step="-1" data-index="${index}" aria-label="减少一天">−</button>
-              <input class="day-input" type="number" inputmode="numeric" min="1" max="60" value="${count}" data-index="${index}" aria-label="${escapeHtml(names[index] || token)}游玩天数">
-              <button type="button" data-day-step="1" data-index="${index}" aria-label="增加一天">+</button>
-              <span class="day-unit">天</span>
+          <div class="day-row" data-token="${escapeHtml(displayName)}">
+            <div class="day-row-head">
+              <span class="day-city">
+                <strong>${escapeHtml(displayName)}</strong>
+                <em>${rangeText}</em>
+              </span>
+              <div class="day-tools">
+                <button class="day-tool-btn" type="button" data-day-order="-1" data-index="${index}" aria-label="上移${escapeHtml(displayName)}" title="上移" ${isFirst ? "disabled" : ""}>↑</button>
+                <button class="day-tool-btn" type="button" data-day-order="1" data-index="${index}" aria-label="下移${escapeHtml(displayName)}" title="下移" ${isLast ? "disabled" : ""}>↓</button>
+                <button class="day-tool-btn remove" type="button" data-day-remove="${index}" aria-label="删除${escapeHtml(displayName)}" title="删除${escapeHtml(displayName)}">×</button>
+              </div>
+            </div>
+            <div class="day-row-foot">
+              <span class="day-days-label">游玩天数</span>
+              <div class="day-stepper">
+                <button type="button" data-day-step="-1" data-index="${index}" aria-label="减少一天">−</button>
+                <input class="day-input" type="number" inputmode="numeric" min="1" max="60" value="${count}" data-index="${index}" aria-label="${escapeHtml(displayName)}游玩天数">
+                <button type="button" data-day-step="1" data-index="${index}" aria-label="增加一天">+</button>
+                <span class="day-unit">天</span>
+              </div>
             </div>
           </div>
         `;
       }).join("");
 
       dayPlannerTotal.textContent = `共 ${total} 天`;
-      dayPlannerHint.textContent = "按城市顺序依次排日期，改天数会自动重算每城日期和返回日期；改完点“生成清单”更新天气与清单。";
+      dayPlannerHint.textContent = "按城市顺序依次排日期；点 ↑ ↓ 调换城市，点 × 可去掉城市；改完点“搜索”或“生成清单”更新天气与清单。";
       dayPlanner.hidden = false;
       endInput.readOnly = true;
       endInput.setAttribute("readonly", "readonly");
@@ -2392,6 +2515,44 @@
       if (startVal && total > 0) {
         endInput.value = toDateString(addDays(parseDate(startVal), total - 1));
       }
+    }
+
+    function readPlannerRows() {
+      return Array.from(dayRows.querySelectorAll(".day-row")).map(row => ({
+        token: row.dataset.token || "",
+        days: clampDays(row.querySelector(".day-input")?.value) || 1
+      })).filter(row => row.token);
+    }
+
+    function updatePlannerFromRows(rows, message) {
+      if (!rows.length) return;
+      cityInput.value = rows.map(row => row.token).join("、");
+      candidateWrap.hidden = true;
+      candidateWrap.innerHTML = "";
+      const days = rows.map(row => row.days);
+      if (rows.length === 1 && startInput.value) {
+        endInput.value = toDateString(addDays(parseDate(startInput.value), (days[0] || 1) - 1));
+      }
+      renderDayPlanner({ days });
+      if (message) showToast(message);
+    }
+
+    function movePlannerCity(index, delta) {
+      const rows = readPlannerRows();
+      const target = index + delta;
+      if (index < 0 || target < 0 || index >= rows.length || target >= rows.length) return;
+      const temp = rows[index];
+      rows[index] = rows[target];
+      rows[target] = temp;
+      updatePlannerFromRows(rows, "已调换城市顺序，点“搜索”更新行程");
+    }
+
+    function removePlannerCity(index) {
+      const rows = readPlannerRows();
+      if (rows.length <= 1 || index < 0 || index >= rows.length) return;
+      const removed = rows[index];
+      rows.splice(index, 1);
+      updatePlannerFromRows(rows, `已删除「${removed.token}」，点“搜索”更新行程`);
     }
 
     function syncFormFromState() {
@@ -3771,8 +3932,7 @@
       if (options.resetManual !== false) state.manual = {};
       state.weather = null;
       state.weatherLoading = true;
-      searchBtn.disabled = true;
-      searchBtn.textContent = "正在获取天气";
+      setSearchBusy(true, "正在获取天气");
       renderDayPlanner();
       renderAll();
 
@@ -3785,8 +3945,7 @@
         generateChecklist(true, false);
         renderAll();
         saveState();
-        searchBtn.disabled = false;
-        searchBtn.textContent = "生成清单";
+        setSearchBusy(false);
       }
     }
 
@@ -3813,8 +3972,7 @@
       if (end < start) return showError("返回日期不能早于出发日期。");
 
       startTrip(tokens, start, end, dayValues);
-      searchBtn.disabled = true;
-      searchBtn.textContent = "正在查找地名";
+      setSearchBusy(true, "正在查找地名");
 
       try {
         const cities = await resolveDestinations(tokens);
@@ -3849,8 +4007,7 @@
         renderAll();
         showError("地名查询失败，请检查网络后重试；清单已经先生成，可稍后刷新天气。");
       } finally {
-        searchBtn.disabled = false;
-        searchBtn.textContent = "生成清单";
+        setSearchBusy(false);
       }
     }
 
@@ -3890,6 +4047,12 @@
 
     form.addEventListener("submit", handleSearch);
 
+    citySearchBtn.addEventListener("click", () => {
+      if (searchBtn.disabled) return;
+      if (typeof form.requestSubmit === "function") form.requestSubmit();
+      else searchBtn.click();
+    });
+
     cityInput.addEventListener("input", () => {
       candidateWrap.hidden = true;
       renderDayPlanner();
@@ -3900,6 +4063,16 @@
     });
 
     dayRows.addEventListener("click", event => {
+      const orderButton = event.target.closest("[data-day-order]");
+      if (orderButton) {
+        movePlannerCity(Number(orderButton.dataset.index), Number(orderButton.dataset.dayOrder));
+        return;
+      }
+      const removeButton = event.target.closest("[data-day-remove]");
+      if (removeButton) {
+        removePlannerCity(Number(removeButton.dataset.dayRemove));
+        return;
+      }
       const button = event.target.closest("[data-day-step]");
       if (!button) return;
       const days = readPlannerDays();
@@ -3997,8 +4170,7 @@
         showToast("请先选择出发和返回日期");
         return;
       }
-      searchBtn.disabled = true;
-      searchBtn.textContent = "正在获取天气";
+      setSearchBusy(true, "正在获取天气");
       state.weatherLoading = true;
       renderWeather();
       try {
@@ -4015,8 +4187,7 @@
         state.weatherLoading = false;
         renderAll();
         showToast("天气更新失败，可手动补充");
-        searchBtn.disabled = false;
-        searchBtn.textContent = "生成清单";
+        setSearchBusy(false);
       }
     });
 
