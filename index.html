@@ -229,13 +229,6 @@
       background: var(--teal);
     }
 
-    .quantity-hint {
-      margin: 10px 0 0 2px;
-      color: var(--muted);
-      font-size: 12.5px;
-      line-height: 1.65;
-    }
-
     .form-error {
       display: none;
       margin-top: 12px;
@@ -1104,12 +1097,6 @@
           <button class="scene-btn budget-btn active" type="button" data-budget="normal">常规</button>
           <button class="scene-btn budget-btn" type="button" data-budget="budget">穷游</button>
         </div>
-        <div class="scene-row" role="group" aria-label="衣物换洗">
-          <span class="scene-label">衣物换洗</span>
-          <button class="scene-btn" id="laundryBtn" type="button" aria-pressed="false">能洗衣服</button>
-          <button class="scene-btn" id="rewearBtn" type="button" aria-pressed="false">愿意重复穿</button>
-        </div>
-        <p class="quantity-hint" id="quantityHint">选好目的地和日期后，这里会显示建议携带的衣物数量。</p>
       </form>
     </section>
 
@@ -1295,8 +1282,6 @@
         age: "young",
         budget: "normal",
         scene: "leisure",
-        canLaundry: false,
-        rewear: false,
         dismissedCommon: [],
         weather: null,
         weatherLoading: false,
@@ -1753,73 +1738,6 @@
       showToast(`已沿用上次行程的 ${added} 项物品，不需要可单独删除`);
     }
 
-    function computeClothingCounts(daysCount, isBudget, canLaundry, rewear) {
-      const n = Math.max(1, daysCount);
-      let topCount = isBudget ? Math.ceil(n / 3) + 1 : Math.min(5, Math.ceil(n / 2) + 1);
-      let bottomCount = isBudget ? Math.max(1, Math.ceil(n / 3)) : Math.min(4, Math.ceil(n / 2));
-      let underwearCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
-      let sockCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
-      let braCount = isBudget ? Math.max(1, Math.min(n, 3)) : Math.max(1, Math.min(4, Math.ceil(n / 2)));
-
-      if (canLaundry) {
-        const washCycle = Math.max(2, Math.ceil(n / 3) + 1);
-        underwearCount = Math.min(underwearCount, Math.max(1, Math.min(n, washCycle)));
-        sockCount = Math.min(sockCount, Math.max(1, Math.min(n, washCycle)));
-        braCount = Math.min(braCount, Math.max(1, Math.min(n, washCycle)));
-        topCount = Math.min(topCount, Math.max(n >= 2 ? 2 : 1, Math.ceil(n / 3) + 1));
-        bottomCount = Math.min(bottomCount, Math.max(n >= 2 ? 2 : 1, Math.ceil(n / 4)));
-      }
-
-      if (rewear) {
-        topCount = Math.max(n >= 2 ? 2 : 1, topCount - 1);
-        bottomCount = Math.max(1, bottomCount - 1);
-      }
-
-      return { topCount, bottomCount, underwearCount, sockCount, braCount };
-    }
-
-    function currentTripDaysCount() {
-      const tokens = splitDestinationInput(cityInput.value || "");
-      if (!tokens.length) return 0;
-      if (tokens.length > 1) {
-        return currentPlannerDays(tokens.length).reduce((sum, day) => sum + day, 0);
-      }
-      const start = startInput.value || state.query.start || "";
-      const end = endInput.value || state.query.end || "";
-      if (!start || !end || end < start) return 0;
-      try {
-        return getDateRange(start, end).length;
-      } catch (error) {
-        return 0;
-      }
-    }
-
-    function renderClothingHint() {
-      const el = $("quantityHint");
-      if (!el) return;
-      const formDays = currentTripDaysCount();
-      const tripDays = state.query.start && state.query.end
-        ? getDateRange(state.query.start, state.query.end).length
-        : 0;
-      const countDays = formDays || tripDays;
-      if (!countDays) {
-        el.textContent = "选好目的地和日期后，这里会显示建议携带的衣物数量。";
-        return;
-      }
-      const counts = computeClothingCounts(
-        countDays,
-        state.budget === "budget",
-        Boolean(state.canLaundry),
-        Boolean(state.rewear)
-      );
-      const tags = [];
-      if (state.canLaundry) tags.push("可洗衣");
-      if (state.rewear) tags.push("愿重复穿");
-      const tagText = tags.length ? ` · ${tags.join(" + ")}` : "";
-      const braText = state.gender === "female" ? `、文胸 ×${counts.braCount}` : "";
-      el.textContent = `按 ${countDays} 天${tagText} 计算：内衣裤 ×${counts.underwearCount}、袜子 ×${counts.sockCount}、上衣 ×${counts.topCount}、下装 ×${counts.bottomCount}${braText}`;
-    }
-
     function orderCategories(categories) {
       if (!Array.isArray(categories)) return [];
       const index = categories.findIndex(cat => cat && cat.id === "final");
@@ -1835,14 +1753,17 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         state = Object.assign(defaultState(), parsed);
+        const hadClothingPrefs = Boolean(parsed.canLaundry || parsed.rewear);
+        delete state.canLaundry;
+        delete state.rewear;
+        delete state.removedClothingPrefs;
+        if (hadClothingPrefs) state.removedClothingPrefs = true;
         state.categories = orderCategories(state.categories);
         state.weatherLoading = false;
         if (!["male", "female"].includes(state.gender)) state.gender = "male";
         if (!["young", "middle", "senior"].includes(state.age)) state.age = "young";
         if (!["normal", "budget"].includes(state.budget)) state.budget = "normal";
         if (!["leisure", "business", "beach", "outdoor", "family"].includes(state.scene)) state.scene = "leisure";
-        state.canLaundry = Boolean(state.canLaundry);
-        state.rewear = Boolean(state.rewear);
         state.dismissedCommon = Array.isArray(state.dismissedCommon)
           ? state.dismissedCommon.map(value => String(value || "")).filter(Boolean)
           : [];
@@ -1960,8 +1881,6 @@
         age: validAges.includes(data.age) ? data.age : "young",
         budget: validBudgets.includes(data.budget) ? data.budget : "normal",
         scene: validScenes.includes(data.scene) ? data.scene : "leisure",
-        canLaundry: Boolean(data.canLaundry),
-        rewear: Boolean(data.rewear),
         dismissedCommon: Array.isArray(data.dismissedCommon)
           ? data.dismissedCommon.map(value => String(value || "")).filter(Boolean)
           : [],
@@ -2199,8 +2118,6 @@
         ag: state.age,
         b: state.budget,
         sc: state.scene,
-        ln: state.canLaundry ? 1 : 0,
-        rw: state.rewear ? 1 : 0,
         m: state.manual || {},
         w: state.weather || null,
         ca: state.categories.map(cat => ({
@@ -2273,8 +2190,6 @@
         age: ["young", "middle", "senior"].includes(payload.ag) ? payload.ag : "young",
         budget: payload.b === "budget" ? "budget" : "normal",
         scene: ["leisure", "business", "beach", "outdoor", "family"].includes(payload.sc) ? payload.sc : "leisure",
-        canLaundry: Boolean(payload.ln),
-        rewear: Boolean(payload.rw),
         dismissedCommon: [],
         manual: payload.m && typeof payload.m === "object" ? payload.m : {},
         weather: payload.w && typeof payload.w === "object" ? payload.w : null,
@@ -2413,7 +2328,6 @@
         endInput.readOnly = false;
         endInput.removeAttribute("readonly");
         if (endLabel) endLabel.textContent = "返回日期";
-        renderClothingHint();
         return;
       }
 
@@ -2478,7 +2392,6 @@
       if (startVal && total > 0) {
         endInput.value = toDateString(addDays(parseDate(startVal), total - 1));
       }
-      renderClothingHint();
     }
 
     function syncFormFromState() {
@@ -2498,17 +2411,6 @@
       document.querySelectorAll(".budget-btn").forEach(button => {
         button.classList.toggle("active", button.dataset.budget === state.budget);
       });
-      const laundryBtn = $("laundryBtn");
-      if (laundryBtn) {
-        laundryBtn.classList.toggle("active", Boolean(state.canLaundry));
-        laundryBtn.setAttribute("aria-pressed", state.canLaundry ? "true" : "false");
-      }
-      const rewearBtn = $("rewearBtn");
-      if (rewearBtn) {
-        rewearBtn.classList.toggle("active", Boolean(state.rewear));
-        rewearBtn.setAttribute("aria-pressed", state.rewear ? "true" : "false");
-      }
-      renderClothingHint();
       updateReuseBar();
     }
 
@@ -3372,7 +3274,7 @@
       return null;
     }
 
-    function buildChecklist(daysCount, flags, scene, gender = "male", budget = "normal", city = "", age = "young", canLaundry = false, rewear = false) {
+    function buildChecklist(daysCount, flags, scene, gender = "male", budget = "normal", city = "", age = "young") {
       const genderLabel = gender === "female" ? "女性专属用品" : "男性专属用品";
       const ageKey = ["young", "middle", "senior"].includes(age) ? age : "young";
       const ageLabel = ageKey === "senior" ? "老年专属用品" : (ageKey === "middle" ? "中年专属用品" : "青年专属用品");
@@ -3410,8 +3312,10 @@
       };
 
       const n = Math.max(1, daysCount);
-      const clothesCounts = computeClothingCounts(n, isBudget, Boolean(canLaundry), Boolean(rewear));
-      const { topCount, bottomCount, underwearCount, sockCount, braCount } = clothesCounts;
+      const topCount = isBudget ? Math.ceil(n / 3) + 1 : Math.min(5, Math.ceil(n / 2) + 1);
+      const bottomCount = isBudget ? Math.max(1, Math.ceil(n / 3)) : Math.min(4, Math.ceil(n / 2));
+      const underwearCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
+      const sockCount = isBudget ? Math.min(n, 3) : Math.min(n, 6);
 
       [
         "证件、手机、充电器、钥匙已放随身包",
@@ -3478,7 +3382,7 @@
 
       if (gender === "female") {
         [
-          `文胸或内衣 ×${braCount}`,
+          `文胸或内衣 ×${isBudget ? Math.max(1, Math.min(n, 3)) : Math.max(1, Math.min(4, Math.ceil(n / 2)))}`,
           "安全裤、打底裤、卫生巾等经期用品",
           "卸妆、化妆品、发圈梳子（按需）"
         ].forEach(text => add(byId.gender, text));
@@ -3556,7 +3460,6 @@
 
     function generateChecklist(preserveChecked = true, resetChecked = false) {
       if (!state.query || !state.query.city || !state.query.start || !state.query.end) {
-        renderClothingHint();
         updateReuseBar();
         return;
       }
@@ -3583,9 +3486,7 @@
         state.gender,
         state.budget,
         state.query.city,
-        state.age,
-        Boolean(state.canLaundry),
-        Boolean(state.rewear)
+        state.age
       );
 
       categories.forEach(cat => {
@@ -3620,7 +3521,6 @@
       saveState();
       renderCategories();
       updateProgress();
-      renderClothingHint();
       updateReuseBar();
     }
 
@@ -3802,7 +3702,6 @@
         renderCategories();
         updateProgress();
       }
-      renderClothingHint();
       updateReuseBar();
     }
 
@@ -3972,8 +3871,6 @@
       const ageText = state.age === "senior" ? "老年" : (state.age === "middle" ? "中年" : "青年");
       const budgetText = state.budget === "budget" ? "·穷游" : "";
       lines.push(`旅行打包清单（${ageText}·${genderText}${budgetText}）：${state.query.city} ${state.query.start} 至 ${state.query.end}`);
-      const washPrefs = [state.canLaundry ? "能洗衣服" : "", state.rewear ? "愿意重复穿" : ""].filter(Boolean);
-      if (washPrefs.length) lines.push(`衣物换洗：${washPrefs.join("、")}`);
       if ((state.query.cities || []).length > 1) {
         lines.push(`行程：${state.query.cities.map(c => `${c.name} ${c.days} 天（${shortDate(c.start)}–${shortDate(c.end)}）`).join(" → ")}`);
       }
@@ -4000,10 +3897,6 @@
 
     startInput.addEventListener("change", () => {
       renderDayPlanner();
-    });
-
-    endInput.addEventListener("change", () => {
-      renderClothingHint();
     });
 
     dayRows.addEventListener("click", event => {
@@ -4060,23 +3953,6 @@
         const label = state.age === "senior" ? "老年" : (state.age === "middle" ? "中年" : "青年");
         showToast(`已切换为${label}专属清单`);
       });
-    });
-
-    function toggleLaundryOption(key, button, onMessage, offMessage) {
-      state[key] = !state[key];
-      button.classList.toggle("active", state[key]);
-      button.setAttribute("aria-pressed", state[key] ? "true" : "false");
-      generateChecklist(true);
-      saveState();
-      showToast(state[key] ? onMessage : offMessage);
-    }
-
-    $("laundryBtn").addEventListener("click", () => {
-      toggleLaundryOption("canLaundry", $("laundryBtn"), "已按能洗衣服减少衣物数量", "已按全程不洗衣计算衣物");
-    });
-
-    $("rewearBtn").addEventListener("click", () => {
-      toggleLaundryOption("rewear", $("rewearBtn"), "已按愿意重复穿减少上衣、下装", "已按不重复穿计算上衣、下装");
     });
 
     document.querySelectorAll(".budget-btn").forEach(button => {
@@ -4392,6 +4268,13 @@
 
       loadCommonConfig();
       loadState();
+      if (state.removedClothingPrefs) {
+        delete state.removedClothingPrefs;
+        if (state.query.city && state.query.start && state.query.end && state.categories.length) {
+          generateChecklist(true);
+        }
+        saveState();
+      }
       syncFormFromState();
       renderAll();
       await loadSharedFromHash();
